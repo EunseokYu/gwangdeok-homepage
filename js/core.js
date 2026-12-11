@@ -83,6 +83,81 @@
       return (product.relatedCaseSlugs || []).indexOf(c.slug) >= 0 || c.productSlug === product.slug;
     });
   };
+  /** 고객 화면에 보일 제품: 개발용 예시(isExample)는 빼고, 데이터 순서를 그대로 따릅니다 */
+  GD.publicProducts = function () {
+    return (GD.products || []).filter(function (p) {
+      return p && !p.isExample;
+    });
+  };
+  /** 고객 화면에 보일 실제 시공 사례 (개발용 예시는 빼고 관리자·check.html 에만 남깁니다) */
+  GD.realCases = function () {
+    return (GD.cases || []).filter(function (c) {
+      return c && !c.isExample;
+    });
+  };
+  /** 사진 위 작은 표시: AI 재현 이미지와 디자인 예시는 서로 다른 개념이라 따로 판단합니다 */
+  GD.imageLabel = function (img) {
+    if (!img) return null;
+    if (img.isAiGenerated) return "AI 재현 이미지";
+    if (img.isDesignExample) return "디자인 예시";
+    return null;
+  };
+  GD.imageLabelHtml = function (img, extra) {
+    var t = GD.imageLabel(img);
+    return t ? '<span class="design-label' + (extra ? " " + extra : "") + '">' + GD.esc(t) + "</span>" : "";
+  };
+
+  /** 글자 복사 (지원하지 않는 브라우저는 예전 방식으로) → Promise<boolean> */
+  GD.copyText = function (text) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.className = "offscreen";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () {
+          return true;
+        },
+        function () {
+          return fallback();
+        }
+      );
+    }
+    return Promise.resolve(fallback());
+  };
+
+  /** 링크 공유: 휴대폰 공유 창(Web Share)이 있으면 쓰고, 없으면 주소를 복사합니다 → Promise<"shared"|"copied"|"failed"|"cancelled"> */
+  GD.shareLink = function (title, url) {
+    url = url || window.location.href.split("#")[0];
+    if (navigator.share) {
+      return navigator.share({ title: title, url: url }).then(
+        function () {
+          return "shared";
+        },
+        function (err) {
+          return err && err.name === "AbortError" ? "cancelled" : GD.copyText(url).then(function (ok) {
+            return ok ? "copied" : "failed";
+          });
+        }
+      );
+    }
+    return GD.copyText(url).then(function (ok) {
+      return ok ? "copied" : "failed";
+    });
+  };
+
   /** 제품 카드·상세에 쓰는 면적: size.interior 하나만 원본으로 씁니다 */
   GD.productArea = function (p) {
     return p.size && p.size.interior && p.size.interior.value ? p.size.interior.value : null;
@@ -187,7 +262,7 @@
         ? ' data-src-key="' + GD.esc(opts.srcKey) + '"'
         : ' data-placeholder="' + GD.esc(opts.placeholderLabel || "사진 준비 중") + '"') +
       ">" +
-      (image.isDesignExample ? '<span class="design-label">디자인 예시</span>' : "") +
+      GD.imageLabelHtml(image) +
       "</span>"
     );
   };
@@ -238,47 +313,68 @@
 
   /* ───── 제품 카드 ───── */
 
+  /**
+   * 제품 소개 (메인 대표 모델·제품 목록이 함께 씀)
+   * 상자·그림자 없이 큰 사진과 정보만 보여 줍니다. 가격은 GD.price 한 곳에서 계산합니다.
+   */
   GD.productCard = function (p, headingTag) {
     var h = headingTag || "h3";
     var cat = GD.getCategory(p.category);
-    var area = GD.productArea(p);
+    var ls = p.lifestyle || {};
+    var line = ls.headline || p.summary;
     var specs = (p.keySpecs || []).filter(function (s) {
-      return s.value;
+      return s && s.label && s.value;
     });
-    var dl = "";
-    if (area || specs.length) {
-      dl =
-        '<dl class="card__facts">' +
-        (area ? '<div><dt>면적</dt><dd>' + GD.esc(area) + "</dd></div>" : "") +
-        GD.join(specs, function (s) {
-          return "<div><dt>" + GD.esc(s.label) + "</dt><dd>" + GD.esc(s.value) + "</dd></div>";
-        }) +
-        "</dl>";
-    }
+    var area = GD.productArea(p);
+    var img = p.images && p.images[0];
+    var shown = (img && img.optionsShown) || [];
+    var url = GD.productUrl(p.slug);
     return (
-      '<article class="card">' +
-      GD.imageFrame(p.images && p.images[0]) +
-      '<div class="card__body">' +
-      '<p class="card__kicker">' +
-      GD.esc(cat.label) +
-      (p.isExample ? '<span class="card__kicker-note"> · 개발용 예시 데이터</span>' : "") +
-      "</p>" +
-      "<" + h + ' class="card__title">' +
-      GD.esc(p.name) +
-      "</" + h + ">" +
-      (p.summary ? '<p class="card__summary">' + GD.esc(p.summary) + "</p>" : "") +
-      dl +
-      '<p class="card__price"><span class="sr-only">가격: </span>' +
-      GD.esc(GD.formatPrice(p.price)) +
-      "</p>" +
-      '<div class="card__action"><a class="btn btn--outline btn--block" href="' +
-      GD.esc(GD.productUrl(p.slug)) +
-      '">자세히 보기<span class="sr-only">: ' +
-      GD.esc(p.name) +
-      "</span>" +
-      GD.icon("right") +
-      "</a></div>" +
+      '<article class="model">' +
+      '<a class="model__photo" href="' + GD.esc(url) + '" tabindex="-1" aria-hidden="true">' +
+      GD.imageFrame(img, { aspect: "frame--4x3" }) + "</a>" +
+      '<div class="model__body">' +
+      '<p class="model__kicker">' + GD.esc(cat.fullLabel) +
+      (p.isExample ? '<span class="model__dev"> · 개발용 예시 데이터</span>' : "") + "</p>" +
+      "<" + h + ' class="model__name"><a href="' + GD.esc(url) + '">' + GD.esc(p.name) + "</a></" + h + ">" +
+      (line ? '<p class="model__line">' + GD.esc(line) + "</p>" : "") +
+      '<dl class="model__facts">' +
+      (p.layoutSummary ? "<div><dt>공간 구성</dt><dd>" + GD.esc(p.layoutSummary) + "</dd></div>" : "") +
+      (area ? "<div><dt>면적</dt><dd>" + GD.esc(area) + "</dd></div>" : "") +
+      GD.join(specs, function (s) {
+        return "<div><dt>" + GD.esc(s.label) + "</dt><dd>" + GD.esc(s.value) + "</dd></div>";
+      }) +
+      "</dl>" +
+      GD.priceBlock(p, "model__price") +
+      (shown.length
+        ? '<p class="model__shown">사진에는 선택 옵션(' + GD.esc(shown.join(", ")) + ")이 포함되어 있으며, 본체 가격에 들어 있지 않습니다.</p>"
+        : "") +
+      '<p class="model__more"><a class="btn btn--outline" href="' + GD.esc(url) + '">자세히 보기<span class="sr-only">: ' + GD.esc(p.name) + "</span>" +
+      GD.icon("right", "icon--sm") + "</a></p>" +
       "</div></article>"
+    );
+  };
+
+  /** 가격 묶음: 큰 금액 + 기준 설명 (카드·상세·비교가 같은 모양을 씀) */
+  GD.priceBlock = function (p, cls) {
+    return (
+      '<div class="price' + (cls ? " " + cls : "") + '">' +
+      '<p class="price__main"><span class="sr-only">본체 가격 </span>' + GD.esc(GD.price.headline(p)) + "</p>" +
+      GD.join(GD.price.notes(p), function (n) {
+        return '<p class="price__note">' + GD.esc(n) + "</p>";
+      }) +
+      "</div>"
+    );
+  };
+
+  /** 여러 제품을 나란히 (제품 수가 늘어나면 자연스럽게 줄이 늘어남) */
+  GD.modelGrid = function (items, heading) {
+    return (
+      '<ul class="model-grid' + (items.length === 1 ? " model-grid--one" : "") + '">' +
+      GD.join(items, function (p) {
+        return "<li>" + GD.productCard(p, heading) + "</li>";
+      }) +
+      "</ul>"
     );
   };
 
@@ -350,26 +446,30 @@
   /* ───── 제작·설치 단계 ───── */
 
   GD.renderSteps = function (detailed) {
+    var photos = GD.workshopPhotos || [];
     return (
       '<ol class="steps">' +
       GD.join(GD.processSteps, function (s) {
+        var own = (s.photos || []).concat(
+          photos.filter(function (ph) {
+            return ph.step && s.title.indexOf(ph.step) >= 0;
+          })
+        );
+        var ph = own[0];
         return (
-          '<li class="steps__item"><div class="steps__head"><span class="steps__num" aria-hidden="true">' +
-          String(s.number).padStart(2, "0") +
-          '</span><h3 class="steps__title"><span class="sr-only">' +
-          s.number +
-          "단계: </span>" +
-          GD.esc(s.title) +
-          '</h3></div><p class="steps__summary">' +
-          GD.esc(s.summary) +
-          "</p>" +
-          (detailed
+          '<li class="steps__item">' +
+          '<span class="steps__num" aria-hidden="true">' + String(s.number).padStart(2, "0") + "</span>" +
+          '<div class="steps__text"><h3 class="steps__title"><span class="sr-only">' + s.number + "단계: </span>" + GD.esc(s.title) + "</h3>" +
+          '<p class="steps__summary">' + GD.esc(s.summary) + "</p>" +
+          (detailed && s.details && s.details.length
             ? '<ul class="dot-list">' +
               GD.join(s.details, function (d) {
                 return "<li>" + GD.esc(d) + "</li>";
               }) +
               "</ul>"
             : "") +
+          "</div>" +
+          (ph ? '<figure class="steps__photo">' + GD.imageFrame(ph, { aspect: "frame--4x3" }) + (ph.caption ? "<figcaption>" + GD.esc(ph.caption) + "</figcaption>" : "") + "</figure>" : "") +
           "</li>"
         );
       }) +
@@ -381,19 +481,28 @@
 
   GD.costGuide = function (headingTag) {
     var h = headingTag || "h3";
-    var cb = GD.costBreakdown;
+    var items = GD.costItems || [];
+    function group(id, title, desc) {
+      var list = items.filter(function (i) {
+        return i.group === id;
+      });
+      if (!list.length) return "";
+      return (
+        '<div class="costs__group costs__group--' + id + '">' +
+        "<" + h + ' class="costs__title">' + GD.esc(title) + "</" + h + ">" +
+        '<p class="costs__desc">' + GD.esc(desc) + "</p>" +
+        '<dl class="costs__list">' +
+        GD.join(list, function (i) {
+          return "<div><dt>" + GD.esc(i.title) + "</dt><dd>" + GD.esc(i.why) + "</dd></div>";
+        }) +
+        "</dl></div>"
+      );
+    }
     return (
-      '<div class="cost">' +
-      '<div class="panel"><' + h + ' class="panel__title">① ' + GD.esc(cb.product.title) + "</" + h + ">" +
-      '<p class="mt-3 text-lg">' + GD.esc(cb.product.description) + "</p></div>" +
-      '<div class="panel"><' + h + ' class="panel__title">② ' + GD.esc(cb.site.title) + "</" + h + ">" +
-      '<p class="mt-3 text-lg">' + GD.esc(cb.site.description) + "</p>" +
-      '<ul class="chips">' +
-      GD.join(cb.site.items, function (i) {
-        return "<li>" + GD.esc(i) + "</li>";
-      }) +
-      "</ul></div>" +
-      '<p class="cost__sum">총비용 = ① 제품 가격 + ② 현장 여건에 따른 비용. 두 금액을 나누어 안내해 드립니다.</p>' +
+      '<div class="costs">' +
+      group("product", "제품 가격", "제품 상세 페이지에 금액을 적어 두는 부분입니다.") +
+      group("site", "설치 장소에 따라 달라지는 비용", "현장을 확인한 뒤 항목을 나누어 안내합니다. 제품 가격에는 들어 있지 않습니다.") +
+      '<p class="costs__sum">실제로 준비하실 금액 = 제품 가격 + 설치 장소에 따라 달라지는 비용</p>' +
       "</div>"
     );
   };
@@ -402,31 +511,32 @@
 
   GD.contactPanel = function () {
     var c = GD.company;
+    var naver = (GD.mapLinks || [])[0];
     return (
-      '<div class="contact">' +
-      '<div class="panel"><h3 class="panel__title">전화 상담</h3>' +
-      '<p class="mt-2 text-lg text-soft">번호를 누르면 대표전화로 연결됩니다.</p>' +
-      '<a class="contact__phone" href="' + GD.telHref(c.phone.main) + '">' + GD.icon("phone", "icon--xl") +
-      GD.esc(c.phone.main) + '<span class="sr-only">(대표전화로 전화 걸기)</span></a>' +
-      '<p class="mt-3 text-lg">휴대전화 <a class="link-strong" href="' + GD.telHref(c.phone.mobile) + '">' +
-      GD.esc(c.phone.mobile) + "</a></p>" +
-      (c.hours ? '<p class="mt-2 text-lg text-soft">상담 시간 ' + GD.esc(c.hours) + "</p>" : "") +
-      GD.callButton("대표전화로 상담하기", "mt-6 btn--auto") +
-      "</div>" +
-      '<div class="panel"><h3 class="panel__title">주소</h3>' +
-      '<p class="contact__address">' + GD.icon("pin", "icon--md text-brand") + "<span>" + GD.esc(c.address) + "</span></p>" +
-      '<div class="mt-5"><button type="button" class="btn btn--outline" data-copy-address>' +
+      '<div class="visit">' +
+      '<div class="visit__col">' +
+      '<p class="visit__label">전화 상담</p>' +
+      '<a class="visit__phone" href="' + GD.telHref(c.phone.main) + '">' + GD.esc(c.phone.main) + '<span class="sr-only"> (대표전화로 전화 걸기)</span></a>' +
+      '<p class="visit__sub">휴대전화 <a class="link-strong" href="' + GD.telHref(c.phone.mobile) + '">' + GD.esc(c.phone.mobile) + "</a></p>" +
+      (c.hours ? '<p class="visit__sub">상담 시간 ' + GD.esc(c.hours) + "</p>" : "") +
+      '<p class="visit__note">제작 현장은 작업 일정에 따라 안내가 어려울 때가 있습니다. 방문하시기 전에 꼭 전화로 먼저 확인해 주세요.</p>' +
+      '<div class="btn-row mt-6">' + GD.callButton("전화 상담하기") +
+      (naver ? '<a class="btn btn--outline btn--lg" href="' + GD.esc(naver.href) + '" target="_blank" rel="noopener noreferrer">' + GD.icon("pin", "icon--sm") + "길찾기<span class=\"sr-only\">(네이버 지도, 새 창)</span></a>" : "") +
+      "</div></div>" +
+      '<div class="visit__col">' +
+      '<p class="visit__label">주소</p>' +
+      '<p class="visit__address">' + GD.esc(c.address) + "</p>" +
+      '<div class="mt-4"><button type="button" class="btn btn--line" data-copy-address>' +
       '<span data-copy-icon>' + GD.icon("copy", "icon--sm") + "</span>주소 복사</button>" +
       '<p class="copy-status" role="status" aria-live="polite"></p></div>' +
       '<ul class="map-links">' +
       GD.join(GD.mapLinks, function (m) {
         return (
-          '<li><a class="btn btn--line" href="' + GD.esc(m.href) + '" target="_blank" rel="noopener noreferrer">' +
-          GD.esc(m.label) + GD.icon("external", "icon--sm") + '<span class="sr-only">(새 창에서 열림)</span></a></li>'
+          '<li><a class="link-strong" href="' + GD.esc(m.href) + '" target="_blank" rel="noopener noreferrer">' +
+          GD.esc(m.label) + '<span class="sr-only">(새 창에서 열림)</span></a></li>'
         );
       }) +
       "</ul>" +
-      '<p class="mt-4 text-base text-soft">지도 서비스에서 주소로 검색한 결과가 새 창으로 열립니다.</p>' +
       "</div></div>"
     );
   };
@@ -490,8 +600,8 @@
     return (
       '<section class="call-banner section-y" aria-labelledby="call-banner-title"><div class="container call-banner__inner">' +
       '<div><h2 id="call-banner-title" class="h-section">' +
-      GD.esc(title || "궁금한 점은 전화로 편하게 물어보세요") +
-      '</h2><p class="mt-2 text-lead text-soft">원하시는 용도와 예산에 맞춰 상담해 드립니다.</p></div>' +
+      GD.esc(title || "내 땅에도 설치할 수 있을지, 편하게 물어보세요") +
+      '</h2><p class="mt-2 text-lead text-soft">설치 예정 지역과 사용 목적을 알려 주시면 제품과 설치 조건을 함께 안내해 드립니다.</p></div>' +
       '<div class="call-banner__actions">' +
       GD.callButton("전화 상담 " + GD.company.phone.main) +
       '<a class="btn btn--outline btn--lg" href="' + GD.url("about.html#location") + '">오시는 길</a>' +

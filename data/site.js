@@ -1,46 +1,140 @@
 /**
- * 메뉴 — 머리글, 바닥글이 이 파일을 함께 씁니다.
+ * 메뉴와 브랜드 문구 — 머리글·바닥글·메인 페이지·회사 안내가 이 파일을 함께 씁니다.
  * 주소(href)는 사이트 맨 위 폴더 기준입니다. 예: "products.html"
+ *
+ * 메뉴 항목에 when 값을 적으면 조건에 맞을 때만 보입니다.
+ *   when: "realCases"  실제 시공 사례(isExample 이 false)가 1개 이상일 때만
+ *   when: "workshop"   제작 현장 사진(GD.workshopPhotos)이 1장 이상일 때만
+ *   → 내용이 없는 빈 페이지로 연결되지 않게 하기 위한 장치입니다.
  */
 window.GD = window.GD || {};
 
 /* 제품 분류(이름·규모·설명)는 data/categories.js 에 있습니다. */
 
 GD.nav = {
-  /** PC 상단 메뉴 (key 는 현재 페이지 표시용) */
+  /**
+   * 상단 메뉴. children 이 있으면 PC 에서는 펼침 메뉴, 휴대폰 전체 메뉴에서는 제목 아래 목록으로 보입니다.
+   * key 는 현재 페이지 표시용 (각 HTML 의 <body data-nav="..."> 값과 같음)
+   */
   main: [
-    { label: "이동식주택", href: "products.html?category=mobile-home" },
-    { label: "체류형 쉼터", href: "products.html?category=shelter" },
-    { label: "농막", href: "products.html?category=farm-hut" },
-    { label: "컨테이너", href: "products.html?category=container" },
-    { label: "시공 사례", href: "cases.html", key: "cases" },
-    { label: "회사 안내", href: "about.html", key: "about" },
+    {
+      label: "주택·쉼터",
+      key: "products",
+      children: [
+        { label: "이동식주택", href: "products.html?category=mobile-home" },
+        { label: "농촌체류형 쉼터", href: "products.html?category=shelter" },
+        { label: "농막", href: "products.html?category=farm-hut" },
+        { label: "모델 비교하기", href: "compare.html" },
+      ],
+    },
+    {
+      label: "컨테이너·중고",
+      children: [
+        { label: "컨테이너", href: "products.html?category=container" },
+        { label: "매입·수리 문의", href: "process.html#faq-container-purchase" },
+      ],
+    },
+    { label: "시공 사례", href: "cases.html", key: "cases", when: "realCases" },
+    {
+      label: "주택 가이드",
+      key: "process",
+      children: [
+        { label: "비용 안내", href: "process.html#cost" },
+        { label: "제작·설치 과정", href: "process.html#steps" },
+        { label: "설치 전 준비사항", href: "process.html#prepare" },
+        { label: "자주 묻는 질문", href: "process.html#process-faq" },
+      ],
+    },
+    {
+      label: "광덕건업",
+      key: "about",
+      children: [
+        { label: "브랜드 철학", href: "about.html#philosophy" },
+        { label: "회사 안내", href: "about.html#business" },
+        { label: "제작 현장", href: "about.html#workshop", when: "workshop" },
+        { label: "오시는 길", href: "about.html#location" },
+      ],
+    },
   ],
-  /** 모바일 전체 메뉴 */
-  mobile: [
-    { label: "홈", href: "index.html", key: "home" },
-    { label: "제품 전체 보기", href: "products.html", key: "products" },
-    { label: "이동식주택", href: "products.html?category=mobile-home" },
-    { label: "체류형 쉼터", href: "products.html?category=shelter" },
-    { label: "농막", href: "products.html?category=farm-hut" },
-    { label: "컨테이너", href: "products.html?category=container" },
-    { label: "시공 사례", href: "cases.html", key: "cases" },
-    { label: "제작·설치 과정", href: "process.html", key: "process" },
-    { label: "회사 안내·오시는 길", href: "about.html", key: "about" },
-  ],
-  /** 모바일 머리글 아래 제품 분류 바로가기 */
-  categoryShortcuts: [
-    { label: "이동식주택", href: "products.html?category=mobile-home" },
-    { label: "체류형 쉼터", href: "products.html?category=shelter" },
-    { label: "농막", href: "products.html?category=farm-hut" },
-    { label: "컨테이너", href: "products.html?category=container" },
-  ],
+  /** 머리글 오른쪽 ‘상담하기’ 버튼이 이동할 곳 */
+  consult: { label: "상담하기", href: "about.html#location" },
   /** 바닥글 링크 */
   footer: [
-    { label: "제품 안내", href: "products.html" },
-    { label: "시공 사례", href: "cases.html" },
-    { label: "제작·설치 과정", href: "process.html" },
+    { label: "주택·쉼터", href: "products.html" },
+    { label: "모델 비교하기", href: "compare.html" },
+    { label: "시공 사례", href: "cases.html", when: "realCases" },
+    { label: "주택 가이드", href: "process.html" },
     { label: "회사 안내", href: "about.html" },
     { label: "오시는 길", href: "about.html#location" },
   ],
 };
+
+/**
+ * 브랜드 문구 — 메인 페이지 ‘광덕건업이 생각하는 좋은 집’과 회사 안내 ‘브랜드 철학’이 함께 씁니다.
+ * ⚠️ 회사가 지향하는 방향입니다. 현재 판매 제품의 사양·성능처럼 쓰지 않습니다.
+ */
+GD.brand = {
+  slogan: "집을 짓다, 쉼을 짓다.",
+  /** 메인 페이지 세 가지 생각 */
+  principles: [
+    {
+      title: "자연을 들이는 창",
+      body: "거실에 앉아 있는 동안에도 계절의 변화를 느낄 수 있도록. 우리는 창의 크기와 위치, 그 너머로 펼쳐질 풍경을 함께 고민합니다.",
+    },
+    {
+      title: "작은 집을 넓게 사용하는 방법",
+      body: "집의 크기만큼 중요한 것은 공간을 사용하는 방법입니다. 생활의 동선을 살피고 불필요한 공간을 덜어내는 것에서 시작합니다.",
+    },
+    {
+      title: "실내와 마당 사이",
+      body: "햇살을 받으며 차를 마시고, 바람을 느끼며 잠시 쉬어가는 자리. 실내에서 시작된 생활이 자연스럽게 바깥으로 이어지는 공간을 생각합니다.",
+    },
+  ],
+  /** 회사 안내 ‘브랜드 철학’ 본문 — 문단마다 한 줄씩 */
+  philosophy: [
+    "우리는 집의 크기보다 그 안에서 보내는 시간을 생각합니다.",
+    "아침이면 창을 통해 들어오는 햇살과 계절마다 달라지는 바깥의 풍경, 잠시 걸터앉아 바람을 느낄 수 있는 마루.",
+    "작은 집에서도 충분히 누릴 수 있는 일상의 여유를 고민합니다.",
+    "그래서 창의 위치와 크기, 공간의 연결과 쓰임, 집이 놓일 주변 환경을 중요하게 생각합니다.",
+    "불필요한 것은 덜어내고, 오래 머물고 싶은 공간에 필요한 것들을 하나씩 채워갑니다.",
+    "그렇게 그려온 생활이 현실적인 선택이 될 수 있도록, 광덕건업은 제작부터 현장 설치까지 함께합니다.",
+  ],
+};
+
+/**
+ * 제작 현장 사진 — 공장·골조·단열·마감·운송·설치 사진을 여기에 넣으면
+ * 메인 ‘한 채의 집이 완성되기까지’와 회사 안내 ‘제작 현장’에 자동으로 나타납니다.
+ * 형식: { src: "images/workshop/frame-01.webp", alt: "각관 골조를 용접하는 모습", width: 1600, height: 1067, step: "제작", caption: "골조 제작" }
+ *   step 에는 data/process.js 의 단계 이름(상담·현장 확인·제작·운송·설치)을 적으면 그 단계 옆에 보입니다.
+ * 실제 광덕건업 현장 사진만 넣습니다. (다른 회사 사진·생성 이미지 금지)
+ */
+GD.workshopPhotos = [];
+
+/**
+ * 제품 비교 화면의 항목 — 모두 data/products.js 의 값에서 가져옵니다. (항목 순서를 바꾸거나 빼도 됩니다)
+ *   from: "price"       부가세 포함 본체 가격
+ *   from: "priceDiff"   첫 번째 제품과의 가격 차이
+ *   from: "keySpec"     카드 핵심 사양(keySpecs)에서 label 이 같은 값
+ *   from: "size"        size.<key>.value
+ *   from: "rooms"       공간 구성(rooms) 이름 목록
+ *   from: "hasRoom"     공간 구성에 그 이름이 있으면 ‘있음’
+ *   from: "spec"        기본 사양(specGroups)에서 label 이 같은 값
+ *   from: "field"       제품의 그 칸 값 (예: stairs)
+ *   from: "fitsFor"     추천 고객 (lifestyle.fitsFor)
+ * 값이 없으면 추측하지 않고 ‘상담 시 안내’로 보입니다.
+ */
+GD.compareRows = [
+  { label: "본체 가격 (부가세 포함)", from: "price" },
+  { label: "가격 차이", from: "priceDiff" },
+  { label: "규모", from: "keySpec", key: "규모" },
+  { label: "다락", from: "size", key: "loft" },
+  { label: "공간 구성", from: "rooms" },
+  { label: "독립된 방", from: "hasRoom", key: "방" },
+  { label: "거실", from: "hasRoom", key: "거실" },
+  { label: "주방", from: "hasRoom", key: "주방" },
+  { label: "화장실", from: "hasRoom", key: "화장실" },
+  { label: "계단", from: "field", key: "stairs" },
+  { label: "난방", from: "spec", key: "난방" },
+  { label: "실내 마감", from: "spec", key: "실내" },
+  { label: "추천 고객", from: "fitsFor" },
+];

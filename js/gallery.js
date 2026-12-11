@@ -59,6 +59,17 @@
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     });
+    // 휴대폰: 사진을 옆으로 밀어서 넘기기
+    var sx = null;
+    dialog.addEventListener("touchstart", function (e) {
+      sx = e.touches[0].clientX;
+    }, { passive: true });
+    dialog.addEventListener("touchend", function (e) {
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      sx = null;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+    });
     dialog.addEventListener("close", function () {
       document.body.classList.remove("no-scroll");
       if (state.returnFocus) state.returnFocus.focus();
@@ -83,7 +94,7 @@
     var stage = dialog.querySelector(".lightbox__stage");
     stage.innerHTML = img.src
       ? '<img src="' + GD.esc(GD.url(img.src)) + '" alt="' + GD.esc(img.alt) + '" data-placeholder="사진 준비 중">' +
-        (img.isDesignExample ? '<span class="design-label design-label--lg">디자인 예시</span>' : "")
+        GD.imageLabelHtml(img, "design-label--lg")
       : GD.placeholder("사진 준비 중");
     GD.checkBrokenImages(stage);
 

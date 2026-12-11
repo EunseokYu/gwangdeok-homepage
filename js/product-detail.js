@@ -1,15 +1,18 @@
 /**
  * 제품 상세 페이지
  *
- * products/<slug>.html 의 <main data-slug="..."> 값으로 data/products.js 에서 제품을 찾아
- * 아래 순서로 화면을 만듭니다.
- *   1. 현재 위치 · 제품명 · 대표 사진(좌우 화살표로 넘기기, 누르면 크게 보기)
- *   2. 짧은 소개: 한 문장 + 2~3문장 본문 + 핵심 정보(면적·구성·가격) + 상담 버튼
- *   3. 사진 갤러리 (PC 3열 · 태블릿 2열 · 모바일 1열, 누르면 크게 보기)
- *   4. 눌러서 펼치는 세부사항: 기본 사양(#specs) · 선택 옵션(#options) · 평면과 크기(#plan) · 가격·제작·설치(#price)
- *   5. 상담 · 제품 목록으로
+ * products/<slug>.html 의 <main data-slug="..."> 값으로 data/products.js 에서 제품을 찾아 아래 순서로 그립니다.
+ *   ① 핵심 정보: (PC) 왼쪽 사진 · 오른쪽 제품명·장점·구성·가격·상담 버튼 / (휴대폰) 사진 → 정보
+ *   ② 생활 방식: 생활상의 장점 → 공간 구성 → 사양·마감 → 추천 고객
+ *   ③ 사진 갤러리 (사진이 2장 이상일 때만, 공간별 분류 버튼)
+ *   ④ 평면과 공간 구성 (#plan)
+ *   ⑤ 기본 사양 (#specs)
+ *   ⑥ 선택 옵션과 예상 금액 (#options, #estimate)
+ *   ⑦ 가격 및 설치 비용 (#price)
+ *   ⑧ 상담 안내
  *
- * 값이 비어 있는(null) 항목은 화면에 늘어놓지 않고, 필요한 곳에 ‘상담 시 안내’를 한 번만 적습니다.
+ * 가격 계산은 js/pricing.js(GD.price, GD.quote) 한 곳에서만 합니다.
+ * 값이 비어 있는(null) 항목은 늘어놓지 않고, 필요한 곳에 ‘상담 시 안내’를 한 번만 적습니다.
  */
 (function () {
   "use strict";
@@ -17,7 +20,7 @@
   var esc = GD.esc;
   var product;
 
-  var SPACE_ORDER = ["외관", "거실", "주방", "침실", "욕실"];
+  var SPACE_ORDER = ["외관", "거실", "주방", "침실", "방", "화장실", "욕실", "다락", "마감"];
 
   function has(list) {
     return list && list.length > 0;
@@ -25,7 +28,6 @@
   function filled(v) {
     return v != null && String(v).trim() !== "";
   }
-
   /** "약 33㎡" → "약 33㎡ (약 10평)" (평이 이미 적혀 있으면 그대로) */
   function withPyeong(text) {
     if (!filled(text) || /평/.test(text)) return text;
@@ -34,19 +36,14 @@
     var py = Math.round((parseFloat(m[1]) / 3.3058) * 10) / 10;
     return text + " (약 " + py + "평)";
   }
-
-  /** 아코디언 한 칸 (브라우저 기본 details: 키보드로 열고 닫기, 여러 칸 동시에 열기 가능) */
-  function accordion(id, title, inner) {
+  function section(id, title, inner, extra) {
     return (
-      '<details class="pd-acc" id="' + id + '">' +
-      '<summary class="pd-acc__head"><h2 class="pd-acc__title">' + esc(title) + "</h2>" +
-      '<span class="pd-acc__state"><span class="pd-acc__open">열기</span><span class="pd-acc__close">닫기</span>' +
-      GD.icon("plus", "pd-acc__icon") + "</span></summary>" +
-      '<div class="pd-acc__body">' + inner + "</div></details>"
+      '<section class="pd-sec' + (extra ? " " + extra : "") + '" id="' + id + '" aria-labelledby="' + id + '-title">' +
+      '<h2 class="pd-sec__title" id="' + id + '-title">' + esc(title) + "</h2>" + inner + "</section>"
     );
   }
 
-  /* ───── 1. 제품명 + 대표 사진 ───── */
+  /* ───── ① 대표 사진 ───── */
 
   var hero = { list: [], index: 0 };
 
@@ -55,8 +52,10 @@
     if (!img) return '<span class="pd-slide__empty">' + GD.placeholder(product.name + " 사진 준비 중") + "</span>";
     return (
       '<button type="button" class="pd-slide__photo" data-lightbox="hero" data-index="' + hero.index + '" aria-label="사진 크게 보기: ' + esc(img.alt) + '">' +
-      '<img src="' + esc(GD.url(img.src)) + '" alt="' + esc(img.alt) + '" width="' + (img.width || "") + '" height="' + (img.height || "") + '" data-hero-src="' + esc(img.src) + '">' +
-      (img.isDesignExample ? '<span class="design-label">디자인 예시</span>' : "") +
+      '<img src="' + esc(GD.url(img.src)) + '" alt="' + esc(img.alt) + '" width="' + (img.width || "") + '" height="' + (img.height || "") +
+      '" fetchpriority="high" data-hero-src="' + esc(img.src) + '">' +
+      GD.imageLabelHtml(img) +
+      '<span class="pd-slide__zoom">' + GD.icon("expand", "icon--sm") + "크게 보기</span>" +
       "</button>"
     );
   }
@@ -66,7 +65,7 @@
     return (
       (hero.list.length > 1 ? '<span class="pd-slide__count">' + (hero.index + 1) + " / " + hero.list.length + "</span>" : "") +
       (img.space ? '<span class="pd-slide__space">' + esc(img.space) + "</span>" : "") +
-      GD.optionBadge(img)
+      (img.caption ? '<span class="pd-slide__cap">' + esc(img.caption) + "</span>" : "")
     );
   }
   function heroHtml() {
@@ -79,14 +78,13 @@
           '<button type="button" class="pd-slide__arrow pd-slide__arrow--next" data-hero-go="1" aria-label="다음 사진">' + GD.icon("right", "icon--md") + "</button>"
         : "") +
       "</div>" +
-      '<div class="pd-slide__meta" aria-live="polite">' + heroMetaHtml() + "</div>" +
+      '<p class="pd-slide__meta" aria-live="polite">' + heroMetaHtml() + "</p>" +
       "</div>"
     );
   }
   function updateHero() {
     var box = document.querySelector("[data-hero]");
-    if (!box) return;
-    box.outerHTML = heroHtml();
+    if (box) box.outerHTML = heroHtml();
   }
   function goHero(delta, keepFocus) {
     var n = hero.list.length;
@@ -99,56 +97,102 @@
     }
   }
 
-  /* ───── 2. 짧은 소개 + 핵심 정보 ───── */
+  /* ───── ① 핵심 정보 ───── */
 
-  function introHtml(cat) {
+  function comparables() {
+    return GD.publicProducts().filter(function (p) {
+      return p.slug !== product.slug && p.category === product.category;
+    });
+  }
+
+  function infoHtml(cat) {
     var p = product;
     var ls = p.lifestyle || {};
-    var body = p.shortDescription || (has(ls.intro) ? ls.intro.join(" ") : null);
     var size = p.size || {};
-    var price = p.price || { kind: "consult" };
-    var hasPrice = price.kind !== "consult" && price.amount != null;
-
     var facts = [];
-    if (size.interior && filled(size.interior.value)) {
-      facts.push(["면적", esc(withPyeong(size.interior.value)) + (size.interior.basis ? '<span class="pd-fact__note">' + esc(size.interior.basis) + "</span>" : "")]);
-    }
-    if (filled(p.layoutSummary)) facts.push(["구성", esc(p.layoutSummary)]);
-    var priceNote = [];
-    if (hasPrice && price.vat) priceNote.push(GD.vatLabel(price.vat));
-    if (hasPrice && price.appliesTo) priceNote.push(price.appliesTo);
-    facts.push([
-      "제품 가격",
-      '<span class="pd-fact__price">' + esc(GD.formatPrice(price)) + "</span>" +
-        (priceNote.length ? '<span class="pd-fact__note">' + esc(priceNote.join(" · ")) + "</span>" : ""),
-    ]);
-
+    if (filled(p.layoutSummary)) facts.push(["공간 구성", esc(p.layoutSummary)]);
+    if (size.interior && filled(size.interior.value)) facts.push(["실내 면적", esc(withPyeong(size.interior.value))]);
+    (p.keySpecs || []).forEach(function (s) {
+      if (s && filled(s.label) && filled(s.value) && !/면적/.test(s.label)) facts.push([esc(s.label), esc(s.value)]);
+    });
+    var img = hero.list[0];
+    var shown = (img && img.optionsShown) || [];
+    var others = comparables();
     return (
-      '<section class="pd-intro" aria-label="제품 소개">' +
-      (p.tagline ? '<p class="pd-hook">' + esc(p.tagline) + "</p>" : "") +
-      (body ? '<p class="pd-lede">' + esc(body) + "</p>" : "") +
-      '<dl class="pd-facts2">' +
-      GD.join(facts, function (f) {
-        return '<div class="pd-fact"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>";
-      }) +
-      "</dl>" +
-      '<p class="pd-costnote">운송·설치 및 현장공사 비용은 제품 가격과 별도로 확인이 필요합니다.</p>' +
-      '<div class="pd-intro__actions">' +
-      GD.callButton("전화 상담 " + GD.company.phone.main) +
-      '<a class="btn btn--outline btn--lg" href="#price" data-open-acc>가격·설치 안내 펼쳐보기</a>' +
-      "</div></section>"
+      '<div class="pd-info">' +
+      '<p class="pd-info__cat">' + esc(cat.fullLabel) + "</p>" +
+      '<h1 class="pd-info__name">' + esc(p.name) + "</h1>" +
+      (ls.headline || p.tagline ? '<p class="pd-info__line">' + esc(ls.headline || p.tagline) + "</p>" : "") +
+      (facts.length
+        ? '<dl class="pd-info__facts">' +
+          GD.join(facts, function (f) {
+            return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>";
+          }) +
+          "</dl>"
+        : "") +
+      GD.priceBlock(p, "pd-info__price") +
+      (shown.length
+        ? '<p class="pd-info__shown"><strong>사진 속 선택 옵션</strong> ' + esc(shown.join(", ")) + " — 본체 가격에 포함되지 않습니다.</p>"
+        : "") +
+      '<div class="pd-info__actions">' +
+      GD.callButton("이 모델 전화 상담", "btn--block") +
+      ((p.options || []).length ? '<a class="btn btn--outline btn--lg btn--block" href="#estimate">옵션 선택 · 예상 금액</a>' : "") +
+      "</div>" +
+      '<p class="pd-info__links">' +
+      '<button type="button" class="link-btn" data-share>' + GD.icon("external", "icon--sm") + "제품 링크 공유</button>" +
+      (others.length
+        ? '<a class="link-btn" href="' + esc(GD.url("compare.html?items=" + [p.slug].concat(others.map(function (o) { return o.slug; })).slice(0, 3).join(","))) + '">' +
+          GD.icon("right", "icon--sm") + "다른 모델과 비교하기</a>"
+        : "") +
+      "</p></div>"
     );
   }
 
-  /* ───── 3. 갤러리 ───── */
+  /* ───── ② 생활 방식 ───── */
 
-  function galleryList() {
-    var list = hero.list.slice();
+  function lifeHtml() {
+    var p = product;
+    var ls = p.lifestyle || {};
+    var body = p.shortDescription || (has(ls.intro) ? ls.intro.join(" ") : null);
+    var rooms = (p.rooms || []).filter(function (r) {
+      return r && filled(r.name);
+    });
+    var finish = [];
+    (p.specGroups || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        if (filled(it.value) && /실내|바닥|난방/.test(it.label)) finish.push(it.value);
+      });
+    });
+    var fits = (ls.fitsFor || []).filter(filled);
+    var parts = "";
+    if (p.tagline || body) {
+      parts += '<div class="life__lead">' + (p.tagline ? '<p class="life__hook">' + esc(p.tagline) + "</p>" : "") + (body ? '<p class="life__body">' + esc(body) + "</p>" : "") + "</div>";
+    }
+    var rows = "";
+    if (rooms.length)
+      rows += "<div><dt>공간 구성</dt><dd>" + esc(rooms.map(function (r) {
+        return r.note ? r.name + "(" + r.note + ")" : r.name;
+      }).join(" · ")) + "</dd></div>";
+    if (finish.length) rows += "<div><dt>사양과 마감</dt><dd>" + esc(finish.join(" · ")) + "</dd></div>";
+    if (fits.length)
+      rows += '<div><dt>이런 분께 어울립니다</dt><dd><ul class="dot-list">' + GD.join(fits, function (f) {
+        return "<li>" + esc(f) + "</li>";
+      }) + "</ul></dd></div>";
+    if (rows) parts += '<dl class="life__rows">' + rows + "</dl>";
+    if (!parts) return "";
+    return section("life", "이런 생활을 위한 집입니다", '<div class="life">' + parts + "</div>");
+  }
+
+  /* ───── ③ 갤러리 ───── */
+
+  var gallery = [];
+  var galleryFilter = "all";
+  function sortedImages() {
     function rank(img) {
       var i = SPACE_ORDER.indexOf(img.space);
       return i < 0 ? SPACE_ORDER.length : i;
     }
-    return list
+    return hero.list
       .map(function (img, i) {
         return { img: img, i: i };
       })
@@ -159,32 +203,56 @@
         return x.img;
       });
   }
-  var gallery = [];
-  function galleryHtml() {
-    gallery = galleryList();
+  function galleryGridHtml() {
+    var all = sortedImages();
+    gallery = all.filter(function (img) {
+      return galleryFilter === "all" || img.space === galleryFilter;
+    });
     GD.registerImageSet("gallery", gallery, product.name + " 사진");
-    if (!gallery.length) return '<section class="pd-gallery" id="photos" aria-labelledby="photos-title"><h2 id="photos-title" class="h-section">사진</h2><p class="mt-4 text-lg">사진을 준비하고 있습니다.</p></section>';
     return (
-      '<section class="pd-gallery" id="photos" aria-labelledby="photos-title">' +
-      '<h2 id="photos-title" class="h-section">사진</h2>' +
       '<ul class="pd-grid">' +
       GD.join(gallery, function (img, i) {
         return (
           '<li class="pd-grid__item" data-gallery-src="' + esc(img.src) + '"><figure>' +
           '<button type="button" class="pd-grid__btn" data-lightbox="gallery" data-index="' + i + '" aria-label="' + esc((img.space || "사진") + " 크게 보기") + '">' +
-          GD.imageFrame(img, { aspect: "frame--4x3", srcKey: img.src, noLazy: true }) +
+          GD.imageFrame(img, { aspect: "frame--4x3", srcKey: img.src }) +
           "</button>" +
-          '<figcaption class="pd-grid__cap">' + (img.space ? esc(img.space) : "") + GD.optionBadge(img) + "</figcaption>" +
+          (img.space ? '<figcaption class="pd-grid__cap">' + esc(img.space) + "</figcaption>" : "") +
           "</figure></li>"
         );
       }) +
-      "</ul>" +
-      '<p class="pd-gallery__note" hidden>일부 공간 사진은 준비 중입니다.</p>' +
-      "</section>"
+      "</ul>"
     );
   }
+  function galleryHtml() {
+    // 사진이 한 장뿐이면 위 대표 사진과 같은 사진을 반복하지 않습니다
+    if (hero.list.length < 2) return "";
+    var spaces = [];
+    sortedImages().forEach(function (img) {
+      if (img.space && spaces.indexOf(img.space) < 0) spaces.push(img.space);
+    });
+    var chips =
+      spaces.length > 1
+        ? '<div class="chips-filter" role="group" aria-label="사진 분류">' +
+          GD.join(["all"].concat(spaces), function (s) {
+            var on = s === galleryFilter;
+            return '<button type="button" class="chip' + (on ? " is-on" : "") + '" aria-pressed="' + on + '" data-gallery-filter="' + esc(s) + '">' + esc(s === "all" ? "전체" : s) + "</button>";
+          }) +
+          "</div>"
+        : "";
+    return section("photos", "사진", chips + '<div data-gallery-grid>' + galleryGridHtml() + "</div>");
+  }
+  function redrawGallery() {
+    var box = document.querySelector("[data-gallery-grid]");
+    if (box) box.innerHTML = galleryGridHtml();
+    document.querySelectorAll("[data-gallery-filter]").forEach(function (b) {
+      var on = b.getAttribute("data-gallery-filter") === galleryFilter;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
 
-  /** 파일이 없는 사진은 대표 사진·갤러리·크게 보기에서 빼고, 안내를 한 번만 보여 줍니다 */
+  /** 파일이 없는 사진은 대표 사진·갤러리·크게 보기에서 빼 줍니다 */
   function dropMissing(src) {
     var before = hero.list.length;
     var current = hero.list[hero.index];
@@ -195,29 +263,68 @@
     var ci = hero.list.indexOf(current);
     hero.index = ci >= 0 ? ci : Math.min(hero.index, Math.max(0, hero.list.length - 1));
     GD.registerImageSet("hero", hero.list, product.name + " 사진");
-    gallery = gallery.filter(function (img) {
-      return img.src !== src;
-    });
-    GD.registerImageSet("gallery", gallery, product.name + " 사진");
-    var li = document.querySelector('[data-gallery-src="' + cssEscape(src) + '"]');
-    if (li) li.remove();
-    document.querySelectorAll(".pd-grid__btn").forEach(function (b, i) {
-      b.setAttribute("data-index", String(i));
-    });
-    var note = document.querySelector(".pd-gallery__note");
-    if (note) note.hidden = false;
-    if (!gallery.length) {
-      var grid = document.querySelector(".pd-grid");
-      if (grid) grid.remove();
-      if (note) note.textContent = "사진을 준비하고 있습니다.";
-    }
     updateHero();
-  }
-  function cssEscape(s) {
-    return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/"/g, '\\"');
+    if (hero.list.length < 2) {
+      var sec = document.getElementById("photos");
+      if (sec) sec.remove();
+    } else redrawGallery();
   }
 
-  /* ───── 4. 펼침형 세부사항 ───── */
+  /* ───── ④ 평면과 공간 구성 ───── */
+
+  function planHtml() {
+    var p = product;
+    var size = p.size || {};
+    var rows = [
+      ["외부 규격", size.exterior, "외부 규격"],
+      ["실내 면적", size.interior, "실내"],
+      ["다락 면적", size.loft, "다락"],
+      ["데크 면적", size.deck, "데크"],
+    ].filter(function (r) {
+      return r[1] && filled(r[1].value);
+    });
+    var rooms = (p.rooms || []).filter(function (r) {
+      return r && filled(r.name);
+    });
+    var plan = p.floorPlan
+      ? '<button type="button" class="pd-plan__img" data-lightbox="plan" data-index="0" aria-label="평면도 크게 보기">' +
+        GD.imageFrame(p.floorPlan, { aspect: "frame--4x3", placeholderLabel: "평면도 준비 중" }) +
+        '<span class="pd-slide__zoom">' + GD.icon("expand", "icon--sm") + "크게 보기</span></button>"
+      : '<p class="pd-plan__none">평면도는 준비 중입니다. 필요하시면 전화로 요청해 주세요.</p>';
+    var table = rows.length
+      ? '<dl class="kv">' +
+        GD.join(rows, function (r) {
+          return (
+            "<div><dt>" + r[0] + "</dt><dd>" + esc(r[0] === "실내 면적" ? withPyeong(r[1].value) : r[1].value) +
+            (r[1].basis ? '<span class="kv__note">' + esc(r[1].basis) + "</span>" : "") + "</dd></div>"
+          );
+        }) +
+        "</dl>"
+      : "";
+    var roomList = rooms.length
+      ? '<ul class="rooms">' +
+        GD.join(rooms, function (r) {
+          return '<li><span class="rooms__name">' + esc(r.name) + "</span>" + (r.note ? '<span class="rooms__note">' + esc(r.note) + "</span>" : "") + "</li>";
+        }) +
+        "</ul>"
+      : "";
+    if (!rows.length && !rooms.length && !p.floorPlan) {
+      return section("plan", "평면과 공간 구성", '<p class="text-lg">평면도와 크기는 상담 시 안내합니다.</p>');
+    }
+    return section(
+      "plan",
+      "평면과 공간 구성",
+      '<div class="pd-plan' + (p.floorPlan ? " pd-plan--with-img" : "") + '">' +
+        "<div>" + plan + "</div>" +
+        "<div>" +
+        (roomList ? '<h3 class="pd-h3">공간</h3>' + roomList : "") +
+        (table ? '<h3 class="pd-h3">크기</h3>' + table : '<p class="text-lg">크기는 상담 시 안내합니다.</p>') +
+        (size.loft || size.deck ? '<p class="pd-foot">다락과 데크 면적은 실내 면적에 포함하지 않고 따로 적었습니다.</p>' : "") +
+        "</div></div>"
+    );
+  }
+
+  /* ───── ⑤ 기본 사양 ───── */
 
   function specsHtml() {
     var groups = product.specGroups || [];
@@ -233,159 +340,207 @@
       });
       if (!items.length) return;
       html +=
-        '<div class="pd-spec"><h3 class="pd-spec__group">' + esc(g.group) + '</h3><dl class="pd-spec__list">' +
+        '<div class="spec"><h3 class="spec__group">' + esc(g.group) + '</h3><dl class="spec__list">' +
         GD.join(items, function (it) {
-          return "<div><dt>" + esc(it.label) + (it.hint ? '<span class="pd-spec__hint">' + esc(it.hint) + "</span>" : "") + "</dt><dd>" + esc(it.value) + "</dd></div>";
+          return "<div><dt>" + esc(it.label) + "</dt><dd>" + esc(it.value) + (it.hint ? '<span class="spec__hint">' + esc(it.hint) + "</span>" : "") + "</dd></div>";
         }) +
         "</dl></div>";
     });
-    if (!html) return '<p class="text-lg">세부 사양은 상담 시 안내합니다.</p>';
-    return '<div class="pd-specs">' + html + "</div>" + (anyMissing ? '<p class="pd-acc__foot">그 밖의 세부 사양은 상담 시 안내합니다.</p>' : "");
+    if (!html) return section("specs", "기본 사양", '<p class="text-lg">세부 사양은 상담 시 안내합니다.</p>');
+    return section("specs", "기본 사양", '<div class="specs">' + html + "</div>" + (anyMissing ? '<p class="pd-foot">그 밖의 세부 사양은 상담 시 안내합니다.</p>' : ""));
   }
 
+  /* ───── ⑥ 선택 옵션과 예상 금액 ───── */
+
+  var quote;
+  function optionList() {
+    return (product.options || []).filter(function (o) {
+      return o && filled(o.name);
+    });
+  }
   function optionsHtml() {
-    var opts = (product.options || []).filter(function (o) {
-      return filled(o.name);
+    var opts = optionList();
+    if (!opts.length) {
+      return section("options", "선택 옵션", '<p class="text-lg">선택 옵션은 상담 시 안내합니다.</p><p class="pd-foot">목록에 없는 구조·배치 변경은 비용과 기간을 검토한 뒤 가능 여부를 안내합니다.</p>');
+    }
+    quote = GD.quote.create(product);
+    var list =
+      '<fieldset class="opts"><legend class="sr-only">더할 옵션 고르기</legend>' +
+      GD.join(opts, function (o, i) {
+        var c = GD.price.optionCost(o);
+        var id = "opt-" + i;
+        return (
+          '<div class="opt' + (c.priced ? "" : " opt--consult") + '">' +
+          '<input type="checkbox" id="' + id + '" data-opt="' + i + '">' +
+          '<label for="' + id + '"><span class="opt__name">' + esc(o.name) + (filled(o.range) ? '<span class="opt__range">' + esc(o.range) + "</span>" : "") + "</span>" +
+          '<span class="opt__cost">' + esc(c.label) + "</span>" +
+          (filled(o.vsBase) ? '<span class="opt__line">' + esc(o.vsBase) + "</span>" : "") +
+          (o.schedule === "affects" ? '<span class="opt__line">제작 기간이 늘어날 수 있습니다.</span>' : "") +
+          "</label></div>"
+        );
+      }) +
+      "</fieldset>";
+    return section(
+      "options",
+      "선택 옵션과 예상 금액",
+      '<p class="pd-sec__desc">필요한 옵션을 고르면 예상 제품 금액이 바로 계산됩니다. 금액이 정해지지 않은 옵션은 상담 항목으로 따로 모입니다.</p>' +
+        '<div class="estimate" id="estimate">' +
+        '<div class="estimate__opts">' + list + "</div>" +
+        '<div class="estimate__sum" aria-live="polite" data-estimate></div>' +
+        "</div>" +
+        '<p class="pd-foot">목록에 없는 구조·배치 변경과 옵션끼리 함께 설치할 수 있는지는 상담 후 확인해 드립니다.</p>'
+    );
+  }
+  function estimateHtml() {
+    var r = GD.quote.compute(product, quote);
+    var w = GD.price.won;
+    var pr = GD.price.of(product);
+    var rows = [];
+    if (pr.known) rows.push(["본체" + (pr.supply != null ? " (공급가액)" : ""), w(pr.supply != null ? pr.supply : pr.total)]);
+    r.priced.forEach(function (o) {
+      rows.push([o.name + (o.range ? " · " + o.range : ""), "+ " + w(o.amount)]);
     });
-    var list = opts.length
-      ? '<ul class="pd-opts">' +
-        GD.join(opts, function (o) {
-          var cost = "비용 상담";
-          if (o.cost && o.cost.type === "extra") cost = o.cost.amount != null ? "추가 " + GD.formatWon(o.cost.amount) : "추가 비용 있음";
-          if (o.cost && o.cost.type === "quote") cost = "별도 견적";
-          return (
-            '<li class="pd-opt"><p class="pd-opt__name">' + esc(o.name) + '</p><p class="pd-opt__cost">' + esc(cost) + "</p>" +
-            (filled(o.range) ? '<p class="pd-opt__line">선택 범위: ' + esc(o.range) + "</p>" : "") +
-            (o.schedule === "affects" ? '<p class="pd-opt__line">제작 기간이 늘어날 수 있습니다.</p>' : "") +
-            "</li>"
-          );
+    var body = "";
+    if (!r.known) {
+      body = '<p class="estimate__none">이 제품은 ' + (r.isFrom ? "시작 가격으로 안내되어" : "가격이 정해지지 않아") + " 예상 금액을 계산하지 않습니다. 고르신 옵션을 알려 주시면 상담 때 함께 안내해 드립니다.</p>";
+    } else {
+      body =
+        '<dl class="estimate__rows">' +
+        GD.join(rows, function (x) {
+          return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>";
         }) +
-        "</ul>"
-      : '<p class="text-lg">선택 옵션은 상담 시 안내합니다.</p>';
-    return list + '<p class="pd-acc__foot">목록에 없는 구조·배치 변경은 비용과 기간을 검토한 뒤 가능 여부를 안내합니다.</p>';
+        (r.vatAmount != null ? '<div class="estimate__line"><dt>공급가액 합계</dt><dd>' + w(r.supply) + "</dd></div><div><dt>부가세 (10%)</dt><dd>" + w(r.vatAmount) + "</dd></div>" : "") +
+        "</dl>" +
+        '<p class="estimate__total"><span>예상 제품 금액' + (r.total != null ? " (부가세 포함)" : "") + "</span><strong>" +
+        esc(r.total != null ? w(r.total) : w(r.supply)) + "</strong></p>" +
+        (r.total != null ? '<p class="estimate__man">' + esc(GD.price.manwon(r.total)) + "</p>" : '<p class="estimate__man">부가세 포함 여부는 상담 시 안내합니다.</p>');
+    }
+    var consult = r.consult.length
+      ? '<div class="estimate__consult"><p><strong>금액 상담이 필요한 옵션</strong> (예상 금액에 넣지 않았습니다)</p><ul class="dot-list">' +
+        GD.join(r.consult, function (o) {
+          return "<li>" + esc(o.name) + (o.range ? " · " + esc(o.range) : "") + "</li>";
+        }) +
+        "</ul></div>"
+      : "";
+    return (
+      '<h3 class="estimate__title">예상 금액</h3>' +
+      body +
+      consult +
+      '<p class="estimate__disclaimer">선택한 제품과 옵션을 기준으로 계산한 예상 금액입니다. 운송·설치 및 현장공사 비용은 포함되지 않으며, 최종 금액과 제작 가능 여부는 상담 후 확정됩니다.</p>' +
+      '<div class="estimate__actions">' +
+      GD.callButton("이 구성으로 전화 상담", "btn--block") +
+      '<div class="estimate__minor">' +
+      '<button type="button" class="btn btn--line" data-estimate-copy>' + GD.icon("copy", "icon--sm") + "선택 내용 복사</button>" +
+      '<button type="button" class="btn btn--line" data-estimate-reset>선택 초기화</button>' +
+      "</div>" +
+      '<p class="estimate__tip">전화하시기 전에 ‘선택 내용 복사’를 눌러 두시면 문자나 메모로 바로 전하실 수 있습니다.</p>' +
+      "</div>"
+    );
+  }
+  function drawEstimate() {
+    var box = document.querySelector("[data-estimate]");
+    if (box && quote) box.innerHTML = estimateHtml();
   }
 
-  function planHtml() {
-    var p = product;
-    var size = p.size || {};
-    var plan = p.floorPlan
-      ? '<button type="button" class="pd-plan2__img" data-lightbox="plan" data-index="0" aria-label="평면도 크게 보기">' +
-        GD.imageFrame(p.floorPlan, { aspect: "frame--4x3", placeholderLabel: "평면도 준비 중" }) +
-        '<span class="photo__zoom">' + GD.icon("expand", "icon--sm") + "크게 보기</span></button>"
-      : '<p class="pd-plan2__none">평면도는 준비 중입니다. 필요하시면 전화로 요청해 주세요.</p>';
-    var rows = [
-      ["외형 크기", size.exterior],
-      ["실내 면적", size.interior],
-      ["다락", size.loft],
-      ["데크", size.deck],
-    ].filter(function (r) {
-      return r[1] && filled(r[1].value);
-    });
-    var table = rows.length
-      ? '<dl class="pd-kv">' +
-        GD.join(rows, function (r) {
-          return (
-            "<div><dt>" + r[0] + "</dt><dd>" + esc(r[0] === "실내 면적" ? withPyeong(r[1].value) : r[1].value) +
-            (r[1].basis ? '<span class="pd-fact__note">기준: ' + esc(r[1].basis) + "</span>" : "") + "</dd></div>"
-          );
-        }) +
-        "</dl>"
-      : '<p class="text-lg">크기는 상담 시 안내합니다.</p>';
-    var rooms = (p.rooms || []).filter(function (r) {
-      return filled(r.name);
-    });
-    var roomLine = rooms.length
-      ? '<p class="pd-acc__foot">공간: ' + esc(rooms.map(function (r) {
-          return r.name;
-        }).join(" · ")) + "</p>"
-      : "";
-    return '<div class="pd-plan2">' + (p.floorPlan ? "<div>" + plan + "</div>" : "") + "<div>" + (p.floorPlan ? "" : plan) + table + roomLine + "</div></div>";
-  }
+  /* ───── ⑦ 가격 및 설치 비용 ───── */
 
   function priceHtml() {
     var p = product;
-    var price = p.price || { kind: "consult" };
-    var hasPrice = price.kind !== "consult" && price.amount != null;
-    var rows = [["제품 가격", esc(GD.formatPrice(price))]];
-    if (hasPrice) {
-      rows.push(["부가세", price.vat ? esc(GD.vatLabel(price.vat)) : "상담 시 안내"]);
-      if (price.appliesTo) rows.push(["기준 사양", esc(price.appliesTo)]);
-    }
     var scope = p.costScope || [];
     function items(status) {
       return scope
         .filter(function (s) {
-          return filled(s.item) && s.status === status;
+          return s && filled(s.item) && (status === null ? s.status == null : s.status === status);
         })
         .map(function (s) {
           return s.item;
         });
     }
-    var inc = items("included");
+    var paidOptions = optionList()
+      .filter(function (o) {
+        return GD.price.optionCost(o).priced;
+      })
+      .map(function (o) {
+        return o.name + " " + GD.price.won(o.cost.amount);
+      });
+    var consultOptions = optionList()
+      .filter(function (o) {
+        return !GD.price.optionCost(o).priced;
+      })
+      .map(function (o) {
+        return o.name;
+      });
+    var inc = ["기본 사양 표의 구성과 마감"].concat(items("included"));
     var exc = items("excluded");
-    var ask = items(null).concat(items(undefined));
-    if (inc.length) rows.push(["제품 가격에 포함", esc(inc.join(", "))]);
-    if (exc.length) rows.push(["별도 비용", esc(exc.join(", "))]);
-    if (ask.length) rows.push(["현장 확인 후 안내", esc(ask.join(", "))]);
+    var ask = items(null).concat(consultOptions.length ? ["금액 미정 옵션: " + consultOptions.join(", ")] : []);
+    function bucket(cls, title, list, note) {
+      if (!list.length) return "";
+      return (
+        '<div class="bucket bucket--' + cls + '"><h3 class="bucket__title">' + esc(title) + "</h3>" +
+        (note ? '<p class="bucket__note">' + esc(note) + "</p>" : "") +
+        '<ul class="dot-list">' + GD.join(list, function (x) {
+          return "<li>" + esc(x) + "</li>";
+        }) + "</ul></div>"
+      );
+    }
+    var pr = GD.price.of(p);
     var sch = p.schedule || {};
-    if (filled(sch.productionNote)) rows.push(["제작 일정", esc(sch.productionNote)]);
-
-    return (
-      '<dl class="pd-kv">' +
-      GD.join(rows, function (r) {
-        return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
-      }) +
-      "</dl>" +
-      '<p class="pd-acc__foot">운송·크레인 등 장비·기초·전기·급배수 연결 비용은 설치 장소에 따라 달라 현장 확인 후 안내합니다.' +
-      (filled(sch.siteNote) ? " " + esc(sch.siteNote) : "") + "</p>" +
-      '<h3 class="pd-spec__group mt-6">상담 전에 알려 주시면 좋아요</h3>' +
-      '<p class="pd-prep">' + esc((GD.productConsultChecklist || []).map(function (c) {
-        return c.title;
-      }).join(" · ")) + "</p>" +
-      '<p class="mt-4"><a class="link-strong" href="' + GD.url("process.html") + '">제작·설치 과정 자세히 보기</a></p>'
+    return section(
+      "price",
+      "가격 및 설치 비용",
+      '<div class="pd-price">' +
+        '<dl class="kv kv--price">' +
+        GD.join(GD.price.rows(p), function (r) {
+          return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }) +
+        (pr.known && p.price.appliesTo ? "<div><dt>기준</dt><dd>" + esc(p.price.appliesTo) + "</dd></div>" : "") +
+        (filled(sch.productionNote) ? "<div><dt>제작 일정</dt><dd>" + esc(sch.productionNote) + "</dd></div>" : "") +
+        "</dl>" +
+        '<p class="pd-price__lead">본체 가격은 집 자체의 가격입니다. 실제로 준비하실 금액은 여기에 선택 옵션과 설치 장소에 따른 비용이 더해집니다.</p>' +
+        '<div class="buckets">' +
+        bucket("base", "본체 가격에 포함", inc) +
+        bucket("paid", "유료 선택 옵션", paidOptions, "고르신 경우에만 더해집니다.") +
+        bucket("extra", "별도 비용", exc, "본체 가격에 들어 있지 않습니다.") +
+        bucket("site", "현장 확인 후 안내", ask, "설치 장소를 확인한 뒤 금액을 알려 드립니다.") +
+        "</div>" +
+        (filled(sch.siteNote) ? '<p class="pd-foot">' + esc(sch.siteNote) + "</p>" : "") +
+        '<p class="mt-4"><a class="link-strong" href="' + GD.url("process.html#cost") + '">비용이 왜 달라지는지 자세히 보기</a></p>' +
+        "</div>"
     );
   }
 
-  /* ───── 5. 상담 · 목록 ───── */
+  /* ───── ⑧ 상담 ───── */
 
   function footerHtml(cat) {
     var real = GD.casesForProduct(product).filter(function (c) {
       return !c.isExample;
     });
+    var checklist = (GD.productConsultChecklist || []).map(function (c) {
+      return c.title;
+    });
     return (
-      (real.length
-        ? '<section class="pd-cases" aria-labelledby="cases-title"><h2 id="cases-title" class="h-section">시공 사례</h2><div class="mt-6">' +
-          GD.cardGrid(real, function (c) {
-            return GD.caseCard(c);
-          }) +
-          "</div></section>"
-        : "") +
+      (real.length ? section("cases", "이 모델의 시공 사례", GD.cardGrid(real, function (c) {
+        return GD.caseCard(c);
+      })) : "") +
       '<section class="pd-end" id="consult" aria-labelledby="consult-title">' +
-      '<h2 id="consult-title" class="h-section">' + esc(product.name) + " 상담</h2>" +
-      '<p class="mt-2 text-lead text-soft">설치 지역과 용도를 알려 주시면 가격과 설치 조건을 안내해 드립니다.</p>' +
+      '<h2 id="consult-title" class="pd-end__title">이 모델이 마음에 드시나요?</h2>' +
+      '<p class="pd-end__desc">설치 예정 지역과 사용 목적을 알려 주시면 제품 구성과 설치 조건을 함께 안내해 드립니다.</p>' +
+      (checklist.length ? '<p class="pd-end__prep">알려 주시면 좋은 것: ' + esc(checklist.join(" · ")) + "</p>" : "") +
       '<div class="pd-end__actions">' +
-      GD.callButton("전화 상담 " + GD.company.phone.main) +
-      '<a class="btn btn--outline btn--lg" href="' + esc(GD.url("products.html?category=" + cat.id)) + '">' + esc(cat.label) + " 목록으로</a>" +
+      GD.callButton("이 모델 전화 상담 " + GD.company.phone.main) +
+      '<a class="btn btn--outline btn--lg" href="' + esc(GD.url("products.html?category=" + cat.id)) + '">제품 목록으로</a>' +
+      '<button type="button" class="btn btn--outline btn--lg" data-share>제품 링크 공유</button>' +
       "</div></section>"
     );
   }
 
-  /* ───── 해시(#specs 등)로 들어오면 해당 칸을 펼치고 이동 ───── */
+  /* ───── 동작 ───── */
 
   function openTarget(hash, smooth) {
     if (!hash || hash.length < 2) return false;
     var el = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (!el) return false;
-    var acc = el.tagName === "DETAILS" ? el : el.closest("details");
-    if (acc) acc.open = true;
     el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-    var head = acc ? acc.querySelector("summary") : null;
-    if (head) head.focus({ preventScroll: true });
-    // 이동하는 동안 위쪽 사진이 바뀌어 위치가 어긋났으면 한 번 더 맞춥니다
-    setTimeout(function () {
-      var top = el.getBoundingClientRect().top;
-      if (top < 0 || top > 200) el.scrollIntoView({ block: "start" });
-    }, 900);
     return true;
   }
 
@@ -394,34 +549,43 @@
     if (bound) return;
     bound = true;
     document.addEventListener("click", function (e) {
-      var go = e.target.closest && e.target.closest("[data-hero-go]");
-      if (go) {
-        goHero(Number(go.getAttribute("data-hero-go")), true);
+      var t = e.target;
+      if (!t.closest) return;
+      var go = t.closest("[data-hero-go]");
+      if (go) return goHero(Number(go.getAttribute("data-hero-go")), true);
+      var gf = t.closest("[data-gallery-filter]");
+      if (gf) {
+        galleryFilter = gf.getAttribute("data-gallery-filter");
+        return redrawGallery();
+      }
+      if (t.closest("[data-estimate-reset]")) {
+        quote = GD.quote.reset(quote);
+        document.querySelectorAll("[data-opt]").forEach(function (c) {
+          c.checked = false;
+        });
+        drawEstimate();
+        GD.toast && GD.toast("선택을 모두 지웠습니다.");
         return;
       }
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (a && document.querySelector(".pd-acc")) {
-        var h = a.getAttribute("href");
-        var target = document.getElementById(h.slice(1));
-        if (target && (target.tagName === "DETAILS" || target.closest("details"))) {
-          e.preventDefault();
-          try {
-            history.replaceState(null, "", h);
-          } catch (err) {
-            /* 파일로 열었을 때 등 */
-          }
-          openTarget(h, true);
-        }
+      if (t.closest("[data-estimate-copy]")) {
+        var text = GD.quote.summaryText(product, GD.quote.compute(product, quote));
+        GD.copyText(text).then(function (ok) {
+          GD.toast && GD.toast(ok ? "선택 내용을 복사했습니다. 문자나 메모에 붙여 넣으세요." : "복사하지 못했습니다. 화면의 내용을 보고 말씀해 주세요.");
+        });
       }
     });
-    // 대표 사진: 좌우 방향키로도 넘기기 (사진에 포커스가 있을 때)
+    document.addEventListener("change", function (e) {
+      var c = e.target;
+      if (!c.hasAttribute || !c.hasAttribute("data-opt")) return;
+      quote = GD.quote.toggle(quote, Number(c.getAttribute("data-opt")), c.checked);
+      drawEstimate();
+    });
     document.addEventListener("keydown", function (e) {
       if (document.querySelector("dialog[open]")) return;
       if (!e.target.closest || !e.target.closest("[data-hero]")) return;
       if (e.key === "ArrowRight") goHero(1, true);
       if (e.key === "ArrowLeft") goHero(-1, true);
     });
-    // 휴대폰: 대표 사진을 옆으로 밀어서 넘기기
     var startX = null;
     document.addEventListener("touchstart", function (e) {
       startX = e.target.closest && e.target.closest(".pd-slide__stage") ? e.touches[0].clientX : null;
@@ -435,7 +599,6 @@
     window.addEventListener("hashchange", function () {
       openTarget(window.location.hash, true);
     });
-    // 사진 파일이 없으면 목록에서 빼기
     document.addEventListener(
       "error",
       function (e) {
@@ -463,41 +626,39 @@
       return img && img.src;
     });
     hero.index = 0;
+    galleryFilter = "all";
     GD.registerImageSet("hero", hero.list, product.name + " 사진");
     if (product.floorPlan) GD.registerImageSet("plan", [product.floorPlan], product.name + " 평면도");
 
     main.innerHTML =
-      '<div class="container pd2">' +
+      '<div class="container pd">' +
       '<div class="pt-crumb">' +
       GD.breadcrumb([
         { label: "홈", href: "index.html" },
-        { label: "제품 안내", href: "products.html" },
+        { label: "주택·쉼터", href: "products.html" },
         { label: cat.label, href: "products.html?category=" + cat.id },
         { label: product.name },
       ]) +
       "</div>" +
-      // 제품 종류(이동식주택 등)를 이름과 함께 표시
-      '<h1 class="pd2__title"><span class="pd-title__cat">' + esc(cat.fullLabel) + "</span>" + esc(product.name) + "</h1>" +
       (product.isExample
-        ? GD.notice("<strong>개발용 예시 제품</strong>입니다. ‘디자인 예시’ 사진은 실제 제품 사진이 아니며, 수치와 가격은 회사 확인 후 채워집니다.", "mt-4")
+        ? GD.notice("<strong>개발용 예시 제품</strong>입니다. 사진은 실제 제품 사진이 아니며, 수치와 가격은 회사 확인 후 채워집니다.", "mb-6")
         : "") +
-      (product.availability === "discontinued" ? GD.notice("<strong>현재 판매하지 않는 제품입니다.</strong> 비슷한 구성은 전화로 문의해 주세요.", "mt-4") : "") +
-      heroHtml() +
-      introHtml(cat) +
+      (product.availability === "discontinued" ? GD.notice("<strong>현재 판매하지 않는 제품입니다.</strong> 비슷한 구성은 전화로 문의해 주세요.", "mb-6") : "") +
+      '<div class="pd-top">' +
+      '<div class="pd-media">' + heroHtml() + "</div>" +
+      infoHtml(cat) +
+      "</div>" +
+      lifeHtml() +
       galleryHtml() +
-      '<section class="pd-details" aria-labelledby="details-title">' +
-      '<h2 id="details-title" class="h-section">제품 세부사항</h2>' +
-      '<div class="pd-accs">' +
-      accordion("specs", "기본 사양", specsHtml()) +
-      accordion("options", "선택 옵션", optionsHtml()) +
-      accordion("plan", "평면과 크기", planHtml()) +
-      accordion("price", "가격·제작·설치 안내", priceHtml()) +
-      "</div></section>" +
+      planHtml() +
+      specsHtml() +
+      optionsHtml() +
+      priceHtml() +
       footerHtml(cat) +
       "</div>";
 
+    drawEstimate();
     bindOnce();
-    // 화면을 그리기 전에 이미 실패한 사진도 빼 줍니다
     setTimeout(function () {
       main.querySelectorAll("img[data-hero-src], img[data-src-key]").forEach(function (img) {
         if (img.complete && img.naturalWidth === 0) dropMissing(img.getAttribute("data-hero-src") || img.getAttribute("data-src-key"));

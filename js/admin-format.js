@@ -27,8 +27,12 @@
     " * tagline       상세 페이지 대표 사진 아래 큰 글씨 한 문장 (어떤 생활에 어울리는 집인지)",
     " * shortDescription  그 아래 짧은 소개 2~3문장 (약 80~140자)",
     " * layoutSummary 공간 구성 요약. 예: \"방 1 · 거실 · 주방 · 욕실\"",
-    " * images[]      사진 { src, alt, width, height, space(공간 이름), caption(설명), optionsShown(사진에 들어간 옵션 이름), isDesignExample }",
-    " * lifestyle     { fitsFor, layoutPoints[{layout, benefit}], otherPlanHint, intro } — 보관용. intro 는 shortDescription 이 없을 때 짧은 소개로 쓰입니다.",
+    " * images[]      사진 { src, alt, width, height, space(공간 이름), caption(설명), optionsShown(사진에 들어간 옵션 이름), isDesignExample, isAiGenerated }",
+    " *               isDesignExample: 실제 제품 사진이 아님(시안·연출)  /  isAiGenerated: 실제 제품을 참고한 AI 재현 이미지 — 두 값은 서로 따로 씁니다",
+    " *               space 예: 외관·거실·주방·침실·화장실·다락·마감 (갤러리 분류 버튼으로 쓰임)",
+    " * lifestyle     { headline(생활상의 장점 한 문장), fitsFor(추천 고객 목록), layoutPoints[{layout, benefit}], otherPlanHint, intro }",
+    " *               intro 는 shortDescription 이 없을 때 짧은 소개로 쓰입니다. fitsFor 는 상세·비교 화면의 ‘추천 고객’에 쓰입니다.",
+    " * stairs        계단 안내 (예: \"없음 (단층)\"). 모르면 null — 비교 화면에 ‘상담 시 안내’로 보입니다",
     " * floorPlan     평면도 이미지 (없으면 null — 임의로 그린 도면을 넣지 마세요)",
     " * size          { exterior, interior, loft, deck } 각각 { value, basis(산정 기준) } 또는 null. 다락·데크는 실내 면적에 합치지 않습니다.",
     " * rooms[]       공간별 구성 { name, note }",
@@ -40,7 +44,7 @@
     " * costScope[]   가격 포함 범위 { item, status: \"included\"/\"excluded\"/null }",
     " * schedule      { productionNote, siteNote }  (‘빠르면 제작 2주’ 같은 문구는 조건과 함께, 회사 확인 후에만)",
     " * relatedCaseSlugs  관련 시공 사례의 slug 목록",
-    " * isExample     개발용 예시 데이터이면 true (화면에 ‘개발용 예시’ 안내가 표시됩니다)",
+    " * isExample     개발용 예시 데이터이면 true — 고객 화면(목록·메인·비교)에서는 빠지고, 관리자·check.html 에서만 보입니다",
     " */",
   ].join("\n");
 
@@ -84,7 +88,7 @@
     var d = esc(title + " — 사진, 평면과 크기, 기본 사양, 선택 옵션, 가격 포함 범위와 상담 안내.");
     var v = "?v=" + version;
     var js = ["data/company.js", "data/site.js", "data/categories.js", "data/products.js", "data/cases.js", "data/faq.js", "data/process.js",
-      "js/core.js", "js/layout.js", "js/gallery.js", "js/product-detail.js", "js/pages.js"];
+      "js/pricing.js", "js/core.js", "js/layout.js", "js/gallery.js", "js/product-detail.js", "js/pages.js"];
     return [
       "<!DOCTYPE html>",
       '<html lang="ko">',
@@ -110,6 +114,7 @@
       '    <link rel="icon" href="../favicon.ico" sizes="any">',
       '    <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">',
       '    <link rel="apple-touch-icon" href="../brand/apple-icon.png">',
+      '    <link rel="stylesheet" href="../css/fonts.css' + v + '">',
       '    <link rel="stylesheet" href="../css/style.css' + v + '">',
     ]
       .concat(js.map(function (s) {
@@ -117,7 +122,7 @@
       }))
       .concat([
         "  </head>",
-        '  <body data-root="../" data-nav="products">',
+        '  <body data-root="../" data-nav="products" data-bar="product">',
         "    <noscript>",
         '      <div class="noscript">이 페이지는 자바스크립트를 켜야 모든 내용이 보입니다. 상담 전화 <a href="tel:0415512836">041-551-2836</a></div>',
         "    </noscript>",

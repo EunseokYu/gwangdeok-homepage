@@ -26,6 +26,11 @@
     if (!p.shortDescription) add("확인", "짧은 소개(shortDescription)가 비어 있습니다.");
     else if (p.shortDescription.length > 160) add("확인", "짧은 소개가 " + p.shortDescription.length + "자입니다. 140자 안팎으로 줄여 주세요.");
     if (!p.layoutSummary) add("확인", "공간 구성 요약(layoutSummary)이 비어 있습니다.");
+    var lsx = p.lifestyle || {};
+    if (!p.isExample && !lsx.headline) add("확인", "생활상의 장점 한 문장(lifestyle.headline)이 비어 있습니다. 상세 페이지 맨 위에 보입니다.");
+    if (!p.isExample && !(lsx.fitsFor || []).length) add("확인", "추천 고객(lifestyle.fitsFor)이 비어 있습니다. 상세·비교 화면에 쓰입니다.");
+    if (!p.isExample && p.price && p.price.kind !== "consult" && !p.price.vat) add("필수", "가격의 부가세 기준(price.vat)이 비어 있어 부가세 포함 금액을 계산할 수 없습니다.");
+    if ((p.images || []).length === 1 && !p.isExample) add("확인", "사진이 1장뿐입니다. 거실·주방·화장실 등 실내 사진을 더하면 갤러리가 나타납니다.");
 
     // 사진
     var imgs = p.images || [];
@@ -117,6 +122,11 @@
     GD.cases.forEach(function (cs) {
       if (cs.isExample) out.push(["필수", "시공 사례 ‘" + cs.title + "’은 개발용 예시입니다."]);
       if (cs.productSlug && !GD.getProduct(cs.productSlug)) out.push(["필수", "시공 사례 ‘" + cs.title + "’의 제품 ‘" + cs.productSlug + "’을 찾을 수 없습니다."]);
+    });
+    if (!GD.realCases().length) out.push(["확인", "실제 시공 사례가 없어 메인 ‘시공 사례’ 섹션과 메뉴가 숨겨져 있습니다. 실제 사례(isExample: false)를 등록하면 자동으로 나타납니다."]);
+    if (!(GD.workshopPhotos || []).length) out.push(["확인", "제작 현장 사진(data/site.js 의 GD.workshopPhotos)이 없어 ‘제작 현장’ 메뉴와 섹션이 숨겨져 있습니다."]);
+    GD.products.forEach(function (p) {
+      if (p.isExample) out.push(["확인", "개발용 예시 제품 ‘" + p.name + "’은 고객 화면(목록·메인·비교)에서 빠져 있습니다. 주소로 직접 열면 예시 안내와 함께 보입니다."]);
     });
     var draft = GD.faqs.filter(function (f) {
       return f.needsReview;

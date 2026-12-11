@@ -13,7 +13,11 @@
  *   checklist         상담 전 준비물
  *   businesses        회사가 하는 일
  *   company-info      회사 정보 표
- *   notice-products / notice-cases / notice-faq   예시·초안 안내 (실제 자료로 바뀌면 자동으로 사라짐)
+ *   featured-products 메인 대표 모델 (실제 판매 제품만)   principles  메인 ‘좋은 집’ 세 가지 생각
+ *   philosophy        회사 안내 브랜드 철학 본문          case-portfolio 실제 시공 사례 (없으면 감싼 섹션째 숨김)
+ *   guide-links       메인 주택 가이드 바로가기           types       농막·쉼터 나란히 보기
+ *   workshop          제작 현장 사진 (없으면 숨김)        compare     모델 비교 (compare.html)
+ *   notice-products / notice-faq   사진·초안 안내 (해당 없으면 자동으로 사라짐)
  * 전화번호 링크: <a data-tel="main"> (대표전화) / <a data-tel="mobile"> (휴대전화)
  */
 (function () {
@@ -34,7 +38,7 @@
     }
     var c = GD.getCategory(active);
     box.innerHTML =
-      GD.breadcrumb([{ label: "홈", href: "index.html" }, { label: "제품 안내", href: "products.html" }, { label: c.fullLabel }]) +
+      GD.breadcrumb([{ label: "홈", href: "index.html" }, { label: "주택·쉼터", href: "products.html" }, { label: c.fullLabel }]) +
       '<div class="intro__title intro__title--cat"><h1>' + esc(c.fullLabel) + "</h1>" +
       (c.size ? '<span class="cat-card__size intro__size">' + esc(c.size) + "</span>" : "") + "</div>" +
       (c.headline ? '<p class="intro__headline">' + esc(c.headline) + "</p>" : "") +
@@ -59,7 +63,7 @@
     }
 
     function draw() {
-      var visible = GD.products.filter(function (p) {
+      var visible = GD.publicProducts().filter(function (p) {
         return active === "all" || p.category === active;
       });
       var activeLabel = filters.filter(function (f) {
@@ -75,12 +79,10 @@
           );
         }) +
         "</div>" +
-        '<p class="filters__count" aria-live="polite"><strong>' + esc(activeLabel) + "</strong> 제품 " + visible.length + "개</p>" +
+        '<p class="filters__count" aria-live="polite"><strong>' + esc(activeLabel) + "</strong> " + (visible.length ? "모델 " + visible.length + "개" : "등록된 모델 준비 중") + "</p>" +
         (visible.length
-          ? GD.cardGrid(visible, function (p) {
-              return GD.productCard(p, heading);
-            })
-          : '<div class="empty-box mt-4"><p>이 분류에 등록된 제품이 아직 없습니다.</p><p class="mt-2">전화로 문의해 주시면 안내해 드립니다. <a class="link-strong text-brand" href="' +
+          ? GD.modelGrid(visible, heading)
+          : '<div class="empty-note mt-4"><p>이 분류는 홈페이지에 등록된 모델을 정리하고 있습니다.</p><p class="mt-2">원하시는 크기와 용도를 전화로 알려 주시면 제작 가능한 구성을 안내해 드립니다. <a class="link-strong text-brand" href="' +
             GD.telHref(GD.company.phone.main) + '">' + esc(GD.company.phone.main) + "</a></p></div>");
       GD.checkBrokenImages(el);
       if (useUrl) updateCategoryIntro(active);
@@ -113,12 +115,275 @@
     "case-list": function (el) {
       var limit = Number(el.getAttribute("data-limit") || 0);
       var heading = el.getAttribute("data-heading") || "h3";
-      var list = limit ? GD.cases.slice(0, limit) : GD.cases;
+      var real = GD.realCases();
+      var list = limit ? real.slice(0, limit) : real;
       el.innerHTML = list.length
         ? GD.cardGrid(list, function (c) {
             return GD.caseCard(c, heading);
           })
-        : '<p class="text-lg">시공 사례를 준비하고 있습니다.</p>';
+        : '<div class="empty-note"><p>실제 시공 사례를 정리하고 있습니다.</p><p class="mt-2">설치 사례가 궁금하시면 전화로 문의해 주세요. 비슷한 조건의 사례를 말씀드리겠습니다.</p></div>';
+    },
+
+    /** 메인 ‘대표 모델’: 실제 판매 제품만, 늘어나면 자연스럽게 줄이 늘어남 */
+    "featured-products": function (el) {
+      var list = GD.publicProducts().filter(function (p) {
+        return p.availability !== "discontinued";
+      });
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-note"><p>대표 모델을 준비하고 있습니다. 전화로 문의해 주시면 안내해 드립니다.</p></div>';
+        return;
+      }
+      el.innerHTML = GD.modelGrid(list.slice(0, Number(el.getAttribute("data-limit") || 6)), "h3");
+      GD.checkBrokenImages(el);
+      var box = document.querySelector("[data-compare-link]");
+      var groups = {};
+      list.forEach(function (p) {
+        (groups[p.category] = groups[p.category] || []).push(p.slug);
+      });
+      var pair = Object.keys(groups)
+        .map(function (k) {
+          return groups[k];
+        })
+        .filter(function (g) {
+          return g.length > 1;
+        })[0];
+      if (box && pair) {
+        box.innerHTML = '<a class="btn btn--outline btn--lg" href="' + esc(GD.url("compare.html?items=" + pair.slice(0, 3).join(","))) + '">' +
+          (pair.length === 2 ? "두 모델 비교하기" : "모델 비교하기") + "</a>";
+      }
+    },
+
+    /** 메인 ‘광덕건업이 생각하는 좋은 집’ */
+    principles: function (el) {
+      var list = (GD.brand && GD.brand.principles) || [];
+      el.innerHTML =
+        '<ol class="principles">' +
+        GD.join(list, function (p, i) {
+          return (
+            '<li class="principles__item"><span class="principles__num" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
+            '<h3 class="principles__title">' + esc(p.title) + '</h3><p class="principles__body">' + esc(p.body) + "</p></li>"
+          );
+        }) +
+        "</ol>";
+    },
+
+    /** 회사 안내 ‘브랜드 철학’ */
+    philosophy: function (el) {
+      var list = (GD.brand && GD.brand.philosophy) || [];
+      el.innerHTML = '<div class="philosophy__text">' + GD.join(list, function (t) {
+        return "<p>" + esc(t) + "</p>";
+      }) + "</div>";
+    },
+
+    /** 실제 시공 사례 포트폴리오. 실제 사례가 없으면 감싸는 섹션째 숨김 (개발용 예시는 보이지 않음) */
+    "case-portfolio": function (el) {
+      var list = GD.realCases().slice(0, Number(el.getAttribute("data-limit") || 4));
+      var wrap = el.closest("[data-hide-if-empty]");
+      if (!list.length) {
+        if (wrap) wrap.hidden = true;
+        return;
+      }
+      if (wrap) wrap.hidden = false;
+      el.innerHTML =
+        '<ul class="folio">' +
+        GD.join(list, function (c) {
+          var product = c.productSlug ? GD.getProduct(c.productSlug) : null;
+          var rows = [
+            ["설치 지역", c.region],
+            ["모델", product ? product.name : c.productLabel],
+            ["면적", c.area],
+            ["고객 요청", c.request],
+            ["변경한 사양", c.changes],
+            ["현장 특이사항", c.siteNote],
+            ["시공 범위", c.work && c.work.length ? c.work.join(" · ") : null],
+            ["시공 시기", c.completedAt],
+          ].filter(function (r) {
+            return r[1] != null && String(r[1]).trim() !== "";
+          });
+          return (
+            '<li class="folio__item"><a class="folio__photo" href="' + esc(GD.caseUrl(c.slug)) + '" tabindex="-1" aria-hidden="true">' +
+            GD.imageFrame(c.images && c.images[0], { aspect: "frame--16x10" }) + "</a>" +
+            '<div class="folio__body"><h3 class="folio__title"><a href="' + esc(GD.caseUrl(c.slug)) + '">' + esc(c.title) + "</a></h3>" +
+            '<dl class="folio__facts">' + GD.join(rows, function (r) {
+              return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+            }) + "</dl></div></li>"
+          );
+        }) +
+        "</ul>";
+    },
+
+    /** 메인 ‘집을 놓기 전, 알아두면 좋은 것들’ */
+    "guide-links": function (el) {
+      var links = [
+        { q: "본체 가격 외에 어떤 비용이 발생할까요?", a: "운송·장비·기초·전기와 물 연결처럼 설치 장소에 따라 달라지는 비용을 항목별로 설명합니다.", href: "process.html#cost" },
+        { q: "내 땅에도 설치할 수 있을까요?", a: "진입로, 기초를 놓을 자리, 토지 용도에 따른 신고 절차 등 미리 확인할 것들을 정리했습니다.", href: "process.html#prepare" },
+        { q: "제작부터 설치까지 어떻게 진행되나요?", a: "상담과 현장 확인부터 제작, 운송·설치까지의 순서입니다.", href: "process.html#steps" },
+        { q: "농막과 농촌체류형 쉼터는 어떻게 다를까요?", a: "두 시설의 규모와 쓰임을 나란히 정리했습니다. 설치 가능 여부는 토지마다 확인이 필요합니다.", href: "process.html#types" },
+      ];
+      el.innerHTML =
+        '<ul class="guide-links">' +
+        GD.join(links, function (l) {
+          return (
+            '<li><a class="guide-links__item" href="' + esc(GD.url(l.href)) + '"><span class="guide-links__q">' + esc(l.q) + "</span>" +
+            '<span class="guide-links__a">' + esc(l.a) + "</span>" + GD.icon("right", "guide-links__arrow") + "</a></li>"
+          );
+        }) +
+        "</ul>";
+    },
+
+    /** 주택 가이드 ‘농막과 농촌체류형 쉼터’ — data/categories.js 의 내용을 나란히 */
+    types: function (el) {
+      var ids = (el.getAttribute("data-ids") || "farm-hut,shelter").split(",");
+      var list = GD.categories.filter(function (c) {
+        return ids.indexOf(c.id) >= 0;
+      });
+      el.innerHTML =
+        '<div class="types">' +
+        GD.join(list, function (c) {
+          return (
+            '<div class="types__col"><h3 class="types__name">' + esc(c.fullLabel) + "</h3>" +
+            (c.size ? '<p class="types__size">' + esc(c.size) + "</p>" : "") +
+            (c.headline ? '<p class="types__headline">' + esc(c.headline) + "</p>" : "") +
+            '<p class="types__desc">' + esc(c.description) + "</p>" +
+            (c.note ? '<p class="types__note">' + esc(c.note) + "</p>" : "") +
+            '<p class="mt-4"><a class="link-strong" href="' + esc(GD.url("products.html?category=" + c.id)) + '">' + esc(c.fullLabel) + " 보기</a></p></div>"
+          );
+        }) +
+        "</div>" +
+        '<p class="types__legal">면적·입지·신고 기준은 법령과 지자체 조례에 따라 정해지며 바뀔 수 있습니다. 설치 예정 토지에서 가능한지는 해당 시·군청에 확인하시고, 상담할 때 함께 살펴봐 드립니다.</p>';
+    },
+
+    /** 회사 안내 ‘제작 현장’: 등록된 실제 사진이 있을 때만 (없으면 섹션째 숨김) */
+    workshop: function (el) {
+      var photos = GD.workshopPhotos || [];
+      var wrap = el.closest("[data-hide-if-empty]");
+      if (!photos.length) {
+        if (wrap) wrap.hidden = true;
+        return;
+      }
+      GD.registerImageSet("workshop", photos, "제작 현장");
+      el.innerHTML =
+        '<ul class="pd-grid">' +
+        GD.join(photos, function (ph, i) {
+          return (
+            '<li><figure><button type="button" class="pd-grid__btn" data-lightbox="workshop" data-index="' + i + '" aria-label="' + esc((ph.caption || "제작 현장 사진") + " 크게 보기") + '">' +
+            GD.imageFrame(ph, { aspect: "frame--4x3" }) + "</button>" + (ph.caption ? '<figcaption class="pd-grid__cap">' + esc(ph.caption) + "</figcaption>" : "") + "</figure></li>"
+          );
+        }) +
+        "</ul>";
+    },
+
+    /** 모델 비교 (compare.html) — 모든 값은 data/products.js 에서 가져옴 */
+    compare: function (el) {
+      var all = GD.publicProducts();
+      var param = new URLSearchParams(window.location.search).get("items");
+      var chosen = (param ? param.split(",") : [])
+        .map(function (s) {
+          return GD.getProduct(s.trim());
+        })
+        .filter(function (p) {
+          return p;
+        });
+      if (chosen.length < 2) {
+        // 주소에 고른 제품이 없으면: 같은 분류에 2개 이상 있는 첫 분류
+        var by = {};
+        all.forEach(function (p) {
+          (by[p.category] = by[p.category] || []).push(p);
+        });
+        chosen = (Object.keys(by).map(function (k) {
+          return by[k];
+        }).filter(function (g) {
+          return g.length > 1;
+        })[0] || all).slice(0, 3);
+      }
+      if (chosen.length < 2) {
+        el.innerHTML = '<div class="empty-note"><p>비교할 수 있는 모델이 아직 2개 이상 등록되지 않았습니다.</p></div>';
+        return;
+      }
+      chosen = chosen.slice(0, 3);
+      function cell(p, row) {
+        var k = row.key;
+        var none = '<span class="cmp__na">상담 시 안내</span>';
+        if (row.from === "price") return '<strong class="cmp__price">' + esc(GD.price.headline(p)) + "</strong>" + '<span class="cmp__sub">' + esc(GD.price.notes(p).join(" · ")) + "</span>";
+        if (row.from === "priceDiff") {
+          if (p === chosen[0]) return '<span class="cmp__sub">기준</span>';
+          var d = GD.price.diff(chosen[0], p);
+          if (d == null) return none;
+          return esc((d > 0 ? "+" : d < 0 ? "−" : "") + GD.price.manwon(Math.abs(d))) + '<span class="cmp__sub">' + esc(chosen[0].name) + " 대비</span>";
+        }
+        if (row.from === "keySpec") {
+          var ks = (p.keySpecs || []).filter(function (s) {
+            return s.label === k && s.value;
+          })[0];
+          return ks ? esc(ks.value) : none;
+        }
+        if (row.from === "size") {
+          var sz = p.size && p.size[k];
+          if (sz && sz.value) return esc(sz.value);
+          if (k === "loft" && !(p.rooms || []).some(function (r) { return /다락/.test(r.name); })) return "없음";
+          return none;
+        }
+        if (row.from === "rooms") {
+          var rs = (p.rooms || []).map(function (r) {
+            return r.name;
+          });
+          return rs.length ? esc(rs.join(" · ")) : none;
+        }
+        if (row.from === "hasRoom") {
+          if (!(p.rooms || []).length) return none;
+          var hit = (p.rooms || []).filter(function (r) {
+            return r.name === k || r.name.indexOf(k) === 0;
+          })[0];
+          return hit ? "있음" + (hit.note ? '<span class="cmp__sub">' + esc(hit.note) + "</span>" : "") : "없음";
+        }
+        if (row.from === "spec") {
+          var v = null;
+          (p.specGroups || []).forEach(function (g) {
+            (g.items || []).forEach(function (it) {
+              if (v == null && it.label === k && it.value) v = it.value;
+            });
+          });
+          return v ? esc(v) : none;
+        }
+        if (row.from === "field") return p[k] ? esc(p[k]) : none;
+        if (row.from === "fitsFor") {
+          var f = ((p.lifestyle || {}).fitsFor || []).filter(function (x) {
+            return x;
+          });
+          return f.length ? '<ul class="cmp__list">' + GD.join(f, function (x) {
+            return "<li>" + esc(x) + "</li>";
+          }) + "</ul>" : none;
+        }
+        return none;
+      }
+      var cols = chosen.length;
+      el.innerHTML =
+        '<div class="cmp cmp--' + cols + '">' +
+        '<table class="cmp__table"><caption class="sr-only">' + esc(chosen.map(function (p) {
+          return p.name;
+        }).join(", ")) + " 비교</caption>" +
+        '<thead><tr><td class="cmp__corner"></td>' +
+        GD.join(chosen, function (p) {
+          var img = p.images && p.images[0];
+          return (
+            '<th scope="col" class="cmp__head"><a href="' + esc(GD.productUrl(p.slug)) + '">' +
+            GD.imageFrame(img, { aspect: "frame--4x3" }) + '<span class="cmp__name">' + esc(p.name) + "</span></a></th>"
+          );
+        }) +
+        "</tr></thead><tbody>" +
+        GD.join(GD.compareRows || [], function (row) {
+          return '<tr><th scope="row">' + esc(row.label) + "</th>" + GD.join(chosen, function (p) {
+            return "<td>" + cell(p, row) + "</td>";
+          }) + "</tr>";
+        }) +
+        '<tr class="cmp__actions"><th scope="row"><span class="sr-only">자세히 보기와 상담</span></th>' +
+        GD.join(chosen, function (p) {
+          return '<td><a class="btn btn--outline btn--block" href="' + esc(GD.productUrl(p.slug)) + '">자세히 보기<span class="sr-only">: ' + esc(p.name) + "</span></a>" +
+            GD.callButton("전화 상담", "btn--block mt-3") + "</td>";
+        }) +
+        "</tr></tbody></table></div>" +
+        '<p class="cmp__foot">가격은 본체 기준이며, 운송·설치와 현장공사 비용은 들어 있지 않습니다. ‘상담 시 안내’는 아직 등록되지 않은 정보입니다.</p>';
+      GD.checkBrokenImages(el);
     },
 
     faq: function (el) {
@@ -199,19 +464,19 @@
     },
 
     "notice-products": function (el) {
-      el.innerHTML = GD.products.some(function (p) {
-        return p.isExample;
-      })
-        ? GD.notice("지금 보이는 제품은 <strong>개발용 예시 데이터</strong>입니다. 사진은 ‘디자인 예시’이며, 면적·사양·가격은 회사 확인 후 채워집니다.")
+      var ai = GD.publicProducts().some(function (p) {
+        return (p.images || []).some(function (i) {
+          return i.isAiGenerated;
+        });
+      });
+      el.innerHTML = ai
+        ? '<p class="photo-note">‘AI 재현 이미지’로 표시된 사진은 실제 제품을 참고해 만든 이미지입니다. 사진 속 데크·어닝 등은 선택 옵션이며 본체 가격에 포함되지 않습니다.</p>'
         : "";
     },
 
+    /** 고객 화면에는 실제 사례만 보이므로 예시 안내는 더 이상 필요 없습니다 (호환용으로 남겨 둠) */
     "notice-cases": function (el) {
-      el.innerHTML = GD.cases.some(function (c) {
-        return c.isExample;
-      })
-        ? GD.notice("현재 보이는 사례는 화면 구성을 확인하기 위한 <strong>개발용 예시</strong>입니다. 실제 시공 사례가 아닙니다.")
-        : "";
+      el.innerHTML = "";
     },
 
     "notice-faq": function (el) {
@@ -223,14 +488,7 @@
     },
 
     "notice-design-photos": function (el) {
-      var any = GD.products.some(function (p) {
-        return (p.images || []).some(function (i) {
-          return i.isDesignExample;
-        });
-      });
-      el.innerHTML = any
-        ? '<p class="mt-6 text-base text-soft">‘디자인 예시’로 표시된 사진은 화면 구성을 보여 주기 위한 이미지이며 실제 제품 사진이 아닙니다.</p>'
-        : "";
+      components["notice-products"](el);
     },
   };
 

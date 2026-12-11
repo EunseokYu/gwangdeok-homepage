@@ -22,103 +22,114 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="brand/apple-icon.png">
-    <link rel="stylesheet" href="css/style.css?v=20261108f">
-    <script src="data/company.js?v=20261108f" defer></script>
-    <script src="data/site.js?v=20261108f" defer></script>
-    <script src="data/categories.js?v=20261108f" defer></script>
-    <script src="data/products.js?v=20261108f" defer></script>
-    <script src="data/cases.js?v=20261108f" defer></script>
-    <script src="data/faq.js?v=20261108f" defer></script>
-    <script src="data/process.js?v=20261108f" defer></script>
-    <script src="js/core.js?v=20261108f" defer></script>
-    <script src="js/layout.js?v=20261108f" defer></script>
-    <script src="js/gallery.js?v=20261108f" defer></script>
-    <script src="js/pages.js?v=20261108f" defer></script>
+    <link rel="stylesheet" href="css/fonts.css?v=20261212a">
+    <link rel="stylesheet" href="css/style.css?v=20261212a">
+    <script src="data/company.js?v=20261212a" defer></script>
+    <script src="data/site.js?v=20261212a" defer></script>
+    <script src="data/categories.js?v=20261212a" defer></script>
+    <script src="data/products.js?v=20261212a" defer></script>
+    <script src="data/cases.js?v=20261212a" defer></script>
+    <script src="data/faq.js?v=20261212a" defer></script>
+    <script src="data/process.js?v=20261212a" defer></script>
+    <script src="js/pricing.js?v=20261212a" defer></script>
+    <script src="js/core.js?v=20261212a" defer></script>
+    <script src="js/layout.js?v=20261212a" defer></script>
+    <script src="js/gallery.js?v=20261212a" defer></script>
+    <script src="js/pages.js?v=20261212a" defer></script>
   </head>
   <body data-root="" data-nav="home">
     <noscript>
       <div class="noscript">이 페이지는 자바스크립트를 켜야 모든 내용이 보입니다. 상담 전화 <a href="tel:0415512836">041-551-2836</a></div>
     </noscript>
     <main id="main" tabindex="-1">
-      <!-- 첫 화면 — 실제 회사 사진이 들어오면 아래 img 의 src·alt·width·height 를 바꾸고 ‘디자인 예시’ 줄을 지웁니다 -->
+      <!-- 01 첫 화면 — 사진을 바꿀 때는 아래 img 의 src·alt·width·height 와 사진 표시 문구를 함께 바꿉니다.
+           실제 완공 사진으로 바꾸면 hero__label 줄을 지웁니다. -->
       <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero__inner">
-          <div>
-            <h1 id="hero-title" class="hero__title">집을 짓다,<br>쉼을 짓다.</h1>
-            <p class="hero__lead">이동식주택부터 농촌체류형 쉼터까지.<br>원하시는 용도와 예산에 맞춰 직접 제작하고,<br class="br-wide">현장 설치까지 함께합니다.</p>
-            <div class="hero__actions">
-              <a class="btn btn--primary" href="products.html"><span>제품 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a>
-              <a class="btn btn--outline" data-tel="main" href="tel:0415512836"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span>전화 상담</span></a>
-            </div>
-            <p class="hero__phone">대표전화 <a data-tel="main" href="tel:0415512836">041-551-2836</a></p>
+        <div class="hero__media">
+          <img src="images/products/shelter-loft-10.webp" alt="높은 다락 지붕과 상부 창, 흰색 외벽과 나무 무늬 외벽, 붉은색 어닝과 나무 데크가 있는 10평 복층형 쉼터 외관 (AI 재현 이미지)" width="1448" height="1086" fetchpriority="high" decoding="async" data-placeholder="사진 준비 중">
+          <p class="hero__label">AI 재현 이미지 · 데크·어닝은 선택 옵션</p>
+        </div>
+        <div class="hero__text">
+          <h1 id="hero-title" class="hero__title">집을 짓다,<br>쉼을 짓다.</h1>
+          <p class="hero__lead">자연과 가까운 일상을 위한 이동식주택과 농촌체류형 쉼터. <br class="br-wide">광덕건업이 직접 제작하고 현장 설치까지 함께합니다.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#models">주택·쉼터 둘러보기</a>
+            <a class="btn btn--outline btn--lg" href="#visit">상담하기</a>
           </div>
-          <span class="frame frame--16x10 frame--rounded">
-            <img src="images/design-examples/hero-mobile-home.jpg" alt="흰 벽과 짙은 회색 하부, 나무 기둥 현관과 데크가 있는 단층 이동식주택 디자인 예시 이미지" width="1116" height="494" fetchpriority="high" data-placeholder="사진 준비 중">
-            <span class="design-label">디자인 예시</span>
-          </span>
+          <p class="hero__phone">대표전화 <a data-tel="main" href="tel:0415512836">041-551-2836</a></p>
         </div>
       </section>
 
-      <div class="quick-wrap">
+      <!-- 02 대표 모델 — data/products.js 의 실제 판매 제품(isExample: false)이 자동으로 나옵니다 -->
+      <section id="models" class="section section-y" aria-labelledby="models-title">
         <div class="container">
-          <nav aria-label="주요 안내 바로가기"><ul class="quick"><li><a href="products.html"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg><span><span class="quick__label">제품·가격 안내</span><span class="quick__sub">사진과 기본 사양</span></span></a></li><li><a href="cases.html"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5 4 4"/></svg><span><span class="quick__label">시공 사례</span><span class="quick__sub">완공 사진과 시공 내용</span></span></a></li><li><a href="process.html"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 6.5a3.5 3.5 0 0 0 4.6 4.6l1.4 1.4-8 8a2 2 0 0 1-2.8-2.8l8-8"/><path d="m4 4 6.5 6.5"/><path d="M3 6.5 6.5 3l2 2L5 8.5Z"/></svg><span><span class="quick__label">제작·설치 과정</span><span class="quick__sub">상담부터 설치까지</span></span></a></li><li><a href="about.html#location"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg><span><span class="quick__label">오시는 길</span><span class="quick__sub">주소와 지도 보기</span></span></a></li></ul></nav>
-        </div>
-      </div>
-
-      <section id="products" class="section section-y" aria-labelledby="products-title">
-        <div class="container">
-          <div class="section__head">
-            <div class="section__titles"><h2 id="products-title" class="section__title">제품을 살펴보세요</h2><p class="section__desc">제품별 사진과 기본 사양, 가격 안내를 확인하세요.</p></div><div><a class="btn btn--plain" href="products.html"><span>제품 안내 전체 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></div>
+          <div class="sec-head">
+            <h2 id="models-title" class="sec-head__title">어떤 쉼을 꿈꾸시나요?</h2>
+            <p class="sec-head__desc">지금 상담하실 수 있는 모델입니다. 가격은 부가세를 포함한 본체 기준이며, 운송과 현장 설치비는 따로 안내합니다.</p>
           </div>
-          <div class="section__body">
-            <div data-component="product-browser"></div>
-            <div data-component="notice-design-photos"></div>
+          <div data-component="featured-products"></div>
+          <div data-component="notice-products"></div>
+          <div class="btn-row sec-actions">
+            <span data-compare-link></span>
+            <a class="btn btn--plain" href="products.html"><span>제품군 전체 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a>
           </div>
         </div>
       </section>
 
-      <section id="cases" class="section section--sand section-y" aria-labelledby="cases-title">
-        <div class="container">
-          <div class="section__head">
-            <div class="section__titles"><h2 id="cases-title" class="section__title">시공 사례를 확인해 보세요</h2><p class="section__desc">완공 사진과 시공 내용을 보실 수 있습니다.</p></div><div><a class="btn btn--plain" href="cases.html"><span>시공 사례 전체 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></div>
+      <!-- 03 브랜드 철학 — 문구는 data/site.js 의 GD.brand.principles -->
+      <section id="philosophy" class="section section--sand section-y" aria-labelledby="philosophy-title">
+        <div class="container principles-wrap">
+          <div class="sec-head sec-head--side">
+            <h2 id="philosophy-title" class="sec-head__title sec-head__title--serif">광덕건업이 생각하는 좋은 집</h2>
+            <p class="sec-head__desc">앞으로 만들어 갈 집에서 놓치지 않으려는 세 가지입니다.</p>
+            <p class="mt-6"><a class="link-strong" href="about.html#philosophy">브랜드 철학 읽기</a></p>
           </div>
-          <div class="section__body">
-            <div class="mb-6" data-component="notice-cases"></div>
-            <div data-component="case-list" data-limit="3"></div>
-          </div>
+          <div data-component="principles"></div>
         </div>
       </section>
 
+      <!-- 04 제작 과정 — data/process.js. 제작 현장 사진은 data/site.js 의 GD.workshopPhotos 에 넣으면 나타납니다 -->
       <section id="process" class="section section-y" aria-labelledby="process-title">
         <div class="container">
-          <div class="section__head">
-            <div class="section__titles"><h2 id="process-title" class="section__title">제작부터 설치까지, 이렇게 진행합니다</h2></div><div><a class="btn btn--plain" href="process.html"><span>과정 자세히 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></div>
+          <div class="sec-head">
+            <h2 id="process-title" class="sec-head__title">한 채의 집이 완성되기까지.</h2>
+            <p class="sec-head__desc">광덕건업은 상담과 현장 확인부터 제작, 운송과 설치까지 직접 이어서 진행합니다.</p>
           </div>
-          <div class="section__body">
-            <div data-component="steps"></div>
-          </div>
+          <div data-component="steps"></div>
+          <p class="sec-actions"><a class="btn btn--plain" href="process.html#steps"><span>과정 자세히 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></p>
         </div>
       </section>
 
-      <section id="faq" class="section section--sand section-y" aria-labelledby="faq-title">
+      <!-- 05 시공 사례 — 실제 사례(isExample: false)가 등록되면 자동으로 나타납니다 -->
+      <section id="cases" class="section section--sand section-y" aria-labelledby="cases-title" data-hide-if-empty hidden>
         <div class="container">
-          <div class="section__head">
-            <div class="section__titles"><h2 id="faq-title" class="section__title">자주 묻는 질문</h2></div>
+          <div class="sec-head">
+            <h2 id="cases-title" class="sec-head__title">각자의 땅에 자리한 집.</h2>
           </div>
-          <div class="section__body">
-            <div class="max-4xl"><div class="mb-6" data-component="notice-faq"></div><div data-component="faq"></div></div>
-          </div>
+          <div data-component="case-portfolio" data-limit="4"></div>
+          <p class="sec-actions"><a class="btn btn--plain" href="cases.html"><span>시공 사례 전체 보기</span><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></p>
         </div>
       </section>
 
-      <section id="contact" class="section section-y" aria-labelledby="contact-title">
+      <!-- 06 비용·주택 가이드 -->
+      <section id="guide" class="section section--sand section-y" aria-labelledby="guide-title">
         <div class="container">
-          <div class="section__head">
-            <div class="section__titles"><h2 id="contact-title" class="section__title">방문 전 전화로 문의해 주세요</h2><p class="section__desc">전화 상담과 주소·지도 안내입니다.</p></div>
+          <div class="sec-head">
+            <h2 id="guide-title" class="sec-head__title">집을 놓기 전, 알아두면 좋은 것들.</h2>
+            <p class="sec-head__desc">처음 상담하시는 분들이 가장 많이 물어보시는 내용입니다.</p>
           </div>
-          <div class="section__body">
-            <div data-component="contact"></div>
+          <div data-component="guide-links"></div>
+        </div>
+      </section>
+
+      <!-- 07 방문·상담 -->
+      <section id="visit" class="section section-y" aria-labelledby="visit-title">
+        <div class="container">
+          <div class="sec-head">
+            <h2 id="visit-title" class="sec-head__title">직접 보고, 충분히 이야기하세요.</h2>
+            <p class="sec-head__desc">설치 예정 지역과 사용 목적을 알려 주시면 제품과 설치 조건을 함께 안내해 드립니다.</p>
           </div>
+          <div data-component="contact"></div>
         </div>
       </section>
     </main>
