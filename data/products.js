@@ -335,34 +335,33 @@ GD.products = [
     "isExample": true
   },
   {
-    "slug": "shelter-example",
+    "slug": "shelter-single-10",
     "category": "shelter",
-    "name": "농촌체류형 쉼터 (예시)",
-    "availability": null,
-    "summary": "평면·기본 사양 안내",
-    "tagline": null,
-    "shortDescription": null,
-    "layoutSummary": null,
+    "name": "10평 단층형 쉼터",
+    "availability": "on-sale",
+    "summary": "한 층에 담은 편안하고 실용적인 생활.",
+    "tagline": "작지만 충분한, 자연 곁의 생활 공간.",
+    "shortDescription": "거실과 주방, 화장실을 한 층에 구성한 실용적인 농촌체류형 쉼터입니다. 계단을 오르내릴 필요 없는 편리한 동선과 편백나무로 마감한 아늑한 실내를 갖추었습니다. 농촌에서의 여유로운 체류와 휴식을 위한 공간입니다.",
+    "layoutSummary": "약 10평 단층 · 거실 · 주방 · 화장실",
     "images": [
       {
-        "src": "images/design-examples/product-shelter.jpg",
-        "alt": "흰 벽과 나무 마감 현관, 큰 창이 있는 단층 쉼터 디자인 예시 이미지",
-        "width": 900,
-        "height": 461,
+        "src": "images/products/shelter-single-10.webp",
+        "alt": "검은색 금속 지붕 아래 나무 무늬 외벽과 흰색 외벽, 붉은색 어닝, 검은색 난간을 두른 나무 데크가 있는 10평 단층형 쉼터 외관 (AI 재현 이미지)",
+        "width": 1448,
+        "height": 1086,
         "space": "외관",
-        "caption": null,
-        "optionsShown": [],
+        "caption": "실제 제품을 참고한 AI 재현 이미지입니다. 데크 및 어닝 등 선택 사양이 포함된 연출 이미지입니다.",
+        "optionsShown": [
+          "데크",
+          "어닝"
+        ],
         "isDesignExample": true
       }
     ],
     "lifestyle": {
       "fitsFor": [],
       "layoutPoints": [],
-      "otherPlanHint": null,
-      "intro": [
-        "농촌체류형 쉼터는 농지에서 영농을 하며 임시로 머무를 수 있도록 설치하는 시설입니다.",
-        "농지법령에 따른 면적·입지·안전 기준과 신고 절차가 있습니다. 설치 예정 토지에서 가능한지 상담할 때 함께 확인해 주세요."
-      ]
+      "otherPlanHint": null
     },
     "floorPlan": null,
     "size": {
@@ -371,15 +370,42 @@ GD.products = [
       "loft": null,
       "deck": null
     },
-    "rooms": [],
-    "keySpecs": [],
+    "rooms": [
+      {
+        "name": "거실",
+        "note": null
+      },
+      {
+        "name": "주방",
+        "note": null
+      },
+      {
+        "name": "화장실",
+        "note": null
+      }
+    ],
+    "keySpecs": [
+      {
+        "label": "규모",
+        "value": "약 10평 · 단층"
+      },
+      {
+        "label": "난방",
+        "value": "전기온돌난방"
+      },
+      {
+        "label": "실내",
+        "value": "편백나무 마감"
+      }
+    ],
     "specGroups": [
       {
         "group": "구조·골조",
         "items": [
           {
             "label": "구조",
-            "value": null
+            "value": "경량철골구조",
+            "hint": "얇은 강판을 접어 만든 철골로 세운 집의 뼈대"
           }
         ]
       },
@@ -388,107 +414,177 @@ GD.products = [
         "items": [
           {
             "label": "지붕",
-            "value": null
+            "value": "징크패널",
+            "hint": "아연 합금 금속판으로 만든 지붕재"
           },
           {
-            "label": "외장재",
-            "value": null
+            "label": "외벽",
+            "value": "합성 M블럭 사이딩, 메탈사이딩",
+            "hint": "바깥벽을 덮는 마감 재료"
           }
         ]
       },
       {
-        "group": "단열·방수",
+        "group": "단열",
         "items": [
           {
-            "label": "단열재",
-            "value": null
-          },
-          {
-            "label": "방수",
-            "value": null
+            "label": "단열",
+            "value": "우레탄폼 단열 시공 (지붕·바닥·벽체 등 6면)",
+            "hint": "벽·지붕 안에 넣어 바깥 온도가 덜 전해지게 하는 재료"
           }
         ]
       },
       {
-        "group": "창호·현관",
+        "group": "창호",
         "items": [
           {
-            "label": "창호",
-            "value": null
-          },
-          {
-            "label": "현관문",
-            "value": null
+            "label": "유리",
+            "value": "이중 페어유리 · 아르곤가스 · 로이코팅",
+            "hint": "유리 두 장 사이에 가스를 채우고, 열이 덜 빠져나가도록 얇은 금속막을 입힌 유리"
           }
         ]
       },
       {
-        "group": "바닥·벽·천장",
+        "group": "실내 마감",
         "items": [
+          {
+            "label": "실내",
+            "value": "편백나무 루바 마감",
+            "hint": "가늘고 긴 나무판을 이어 붙인 마감"
+          },
           {
             "label": "바닥",
-            "value": null
-          },
-          {
-            "label": "벽·천장",
-            "value": null
+            "value": "모노륨 바닥 마감",
+            "hint": "두루마리 형태의 비닐 바닥재"
           }
         ]
       },
       {
-        "group": "주방·욕실",
+        "group": "난방",
         "items": [
           {
-            "label": "주방",
-            "value": null
-          },
-          {
-            "label": "욕실",
-            "value": null
+            "label": "난방",
+            "value": "전기온돌난방",
+            "hint": "바닥에 전기 발열체를 깔아 데우는 난방"
           }
         ]
       },
       {
-        "group": "전기·급배수·냉난방",
+        "group": "욕실",
         "items": [
+          {
+            "label": "위생기구",
+            "value": "세면기, 변기, 샤워기"
+          },
+          {
+            "label": "온수기",
+            "value": "50L 전기온수기"
+          }
+        ]
+      },
+      {
+        "group": "주방·전기·급배수",
+        "items": [
+          {
+            "label": "주방 설비",
+            "value": null
+          },
           {
             "label": "전기",
             "value": null
           },
           {
             "label": "급배수",
-            "value": null
-          },
-          {
-            "label": "냉난방",
-            "value": null
+            "value": null,
+            "hint": "깨끗한 물을 들이고 쓴 물을 내보내는 배관"
           }
         ]
       }
     ],
-    "options": [],
+    "options": [
+      {
+        "name": "데크",
+        "range": null,
+        "vsBase": "가격과 본체 포함 여부는 상담 시 안내합니다.",
+        "cost": {
+          "type": null,
+          "amount": null
+        },
+        "schedule": null
+      },
+      {
+        "name": "정화조 배관",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 2800000
+        },
+        "schedule": null
+      },
+      {
+        "name": "골재",
+        "range": "15t, 2차",
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 760000
+        },
+        "schedule": null
+      },
+      {
+        "name": "외부 수도관",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 700000
+        },
+        "schedule": null
+      },
+      {
+        "name": "어닝",
+        "range": "7m",
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 1000000
+        },
+        "schedule": null
+      },
+      {
+        "name": "운반 및 설치",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 1500000
+        },
+        "schedule": null
+      }
+    ],
     "customization": null,
     "price": {
-      "kind": "consult",
-      "amount": null,
-      "vat": null,
-      "appliesTo": null
+      "kind": "fixed",
+      "amount": 30000000,
+      "vat": "excluded",
+      "appliesTo": "본체 기준 (부가세 포함 33,000,000원)"
     },
     "costScope": [
       {
         "item": "선택 옵션",
-        "status": null
+        "status": "excluded"
       },
       {
         "item": "운송",
-        "status": null
-      },
-      {
-        "item": "장비(크레인 등)",
-        "status": null
+        "status": "excluded"
       },
       {
         "item": "현장 설치",
+        "status": "excluded"
+      },
+      {
+        "item": "장비(크레인 등)",
         "status": null
       },
       {
@@ -502,12 +598,300 @@ GD.products = [
     ],
     "schedule": {
       "productionNote": null,
-      "siteNote": null
+      "siteNote": "제품 가격과 선택 사양 금액은 모두 부가세 별도입니다. 설치 장소의 진입로·거리·기초·전기·급배수 여건에 따라 추가 비용이 발생할 수 있습니다. 농지법령에 따른 면적·입지·안전 기준이 있어, 설치 예정 토지에서 가능한지 상담할 때 함께 확인합니다."
     },
-    "relatedCaseSlugs": [
-      "example-case-3"
+    "relatedCaseSlugs": [],
+    "isExample": false
+  },
+  {
+    "slug": "shelter-loft-10",
+    "category": "shelter",
+    "name": "10평 복층형 쉼터",
+    "availability": "on-sale",
+    "summary": "다락을 더해 한층 여유로워진 생활 공간.",
+    "tagline": "작은 집 안에 담은 더 넓은 여유.",
+    "shortDescription": "독립된 방과 거실, 주방, 화장실에 약 3평의 다락 공간을 더한 복층형 쉼터입니다. 한정된 면적을 효율적으로 활용할 수 있도록 구성했으며, 편백나무로 마감한 실내가 따뜻하고 아늑한 분위기를 만들어 줍니다.",
+    "layoutSummary": "1층 약 10평 + 다락 약 3평 · 방 1 · 거실 · 주방 · 화장실",
+    "images": [
+      {
+        "src": "images/products/shelter-loft-10.webp",
+        "alt": "높은 다락 지붕과 상부 창호, 흰색 외벽과 나무 무늬 외벽, 붉은색 어닝, 계단이 달린 나무 데크가 있는 10평 복층형 쉼터 외관 (AI 재현 이미지)",
+        "width": 1448,
+        "height": 1086,
+        "space": "외관",
+        "caption": "실제 제품을 참고한 AI 재현 이미지입니다. 데크 및 어닝 등 선택 사양이 포함된 연출 이미지입니다.",
+        "optionsShown": [
+          "데크",
+          "어닝"
+        ],
+        "isDesignExample": true
+      }
     ],
-    "isExample": true
+    "lifestyle": {
+      "fitsFor": [],
+      "layoutPoints": [],
+      "otherPlanHint": null
+    },
+    "floorPlan": null,
+    "size": {
+      "exterior": {
+        "value": "3.5m × 9.4m",
+        "basis": "회사 사양표 기준 (높이·지붕 돌출부 포함 여부 확인 필요)"
+      },
+      "interior": null,
+      "loft": {
+        "value": "약 3평",
+        "basis": "1층 면적에 합산하지 않음"
+      },
+      "deck": {
+        "value": "약 4.3평",
+        "basis": "선택 옵션 (방부목 데크). 실내 면적에 포함하지 않음"
+      }
+    },
+    "rooms": [
+      {
+        "name": "거실",
+        "note": null
+      },
+      {
+        "name": "방",
+        "note": "독립된 방"
+      },
+      {
+        "name": "주방",
+        "note": null
+      },
+      {
+        "name": "화장실",
+        "note": null
+      },
+      {
+        "name": "다락",
+        "note": "약 3평"
+      }
+    ],
+    "keySpecs": [
+      {
+        "label": "규모",
+        "value": "1층 약 10평 + 다락 약 3평"
+      },
+      {
+        "label": "난방",
+        "value": "전기온돌난방"
+      },
+      {
+        "label": "실내",
+        "value": "편백나무 마감"
+      }
+    ],
+    "specGroups": [
+      {
+        "group": "구조·골조",
+        "items": [
+          {
+            "label": "구조",
+            "value": "경량철골구조",
+            "hint": "얇은 강판을 접어 만든 철골로 세운 집의 뼈대"
+          }
+        ]
+      },
+      {
+        "group": "지붕·외장",
+        "items": [
+          {
+            "label": "지붕",
+            "value": "징크패널",
+            "hint": "아연 합금 금속판으로 만든 지붕재"
+          },
+          {
+            "label": "외벽",
+            "value": "합성 M블럭 사이딩, 메탈사이딩",
+            "hint": "바깥벽을 덮는 마감 재료"
+          }
+        ]
+      },
+      {
+        "group": "단열",
+        "items": [
+          {
+            "label": "단열",
+            "value": "우레탄폼 단열 시공 (지붕·바닥·벽체 등 6면)",
+            "hint": "벽·지붕 안에 넣어 바깥 온도가 덜 전해지게 하는 재료"
+          }
+        ]
+      },
+      {
+        "group": "창호",
+        "items": [
+          {
+            "label": "유리",
+            "value": "이중 페어유리 · 아르곤가스 · 로이코팅 · 블루반사필름",
+            "hint": "유리 두 장 사이에 가스를 채우고, 열이 덜 빠져나가도록 얇은 금속막을 입힌 유리"
+          }
+        ]
+      },
+      {
+        "group": "실내 마감",
+        "items": [
+          {
+            "label": "실내",
+            "value": "편백나무 루바 마감",
+            "hint": "가늘고 긴 나무판을 이어 붙인 마감"
+          },
+          {
+            "label": "바닥",
+            "value": "모노륨 바닥 마감",
+            "hint": "두루마리 형태의 비닐 바닥재"
+          }
+        ]
+      },
+      {
+        "group": "난방",
+        "items": [
+          {
+            "label": "난방",
+            "value": "전기온돌난방",
+            "hint": "바닥에 전기 발열체를 깔아 데우는 난방"
+          }
+        ]
+      },
+      {
+        "group": "욕실",
+        "items": [
+          {
+            "label": "위생기구",
+            "value": "세면기, 변기"
+          },
+          {
+            "label": "온수기",
+            "value": "50L 전기온수기"
+          },
+          {
+            "label": "마감",
+            "value": "타일 시공"
+          }
+        ]
+      },
+      {
+        "group": "주방·전기·급배수",
+        "items": [
+          {
+            "label": "주방 설비",
+            "value": null
+          },
+          {
+            "label": "전기",
+            "value": null
+          },
+          {
+            "label": "급배수",
+            "value": null,
+            "hint": "깨끗한 물을 들이고 쓴 물을 내보내는 배관"
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "name": "데크",
+        "range": "방부목, 약 4.3평",
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 2500000
+        },
+        "schedule": null
+      },
+      {
+        "name": "정화조 배관",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 2800000
+        },
+        "schedule": null
+      },
+      {
+        "name": "골재",
+        "range": "15t, 2차",
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 760000
+        },
+        "schedule": null
+      },
+      {
+        "name": "외부 수도관",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 700000
+        },
+        "schedule": null
+      },
+      {
+        "name": "어닝",
+        "range": "7m",
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 1000000
+        },
+        "schedule": null
+      },
+      {
+        "name": "운반 및 설치",
+        "range": null,
+        "vsBase": null,
+        "cost": {
+          "type": "extra",
+          "amount": 1500000
+        },
+        "schedule": null
+      }
+    ],
+    "customization": null,
+    "price": {
+      "kind": "fixed",
+      "amount": 36000000,
+      "vat": "excluded",
+      "appliesTo": "본체 기준 (부가세 포함 39,600,000원)"
+    },
+    "costScope": [
+      {
+        "item": "선택 옵션",
+        "status": "excluded"
+      },
+      {
+        "item": "운송",
+        "status": "excluded"
+      },
+      {
+        "item": "현장 설치",
+        "status": "excluded"
+      },
+      {
+        "item": "장비(크레인 등)",
+        "status": null
+      },
+      {
+        "item": "기초·토목 공사",
+        "status": null
+      },
+      {
+        "item": "전기·급배수 연결",
+        "status": null
+      }
+    ],
+    "schedule": {
+      "productionNote": null,
+      "siteNote": "제품 가격과 선택 사양 금액은 모두 부가세 별도입니다. 설치 장소의 진입로·거리·기초·전기·급배수 여건에 따라 추가 비용이 발생할 수 있습니다. 농지법령에 따른 면적·입지·안전 기준이 있어, 설치 예정 토지에서 가능한지 상담할 때 함께 확인합니다."
+    },
+    "relatedCaseSlugs": [],
+    "isExample": false
   },
   {
     "slug": "used-container-example",

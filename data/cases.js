@@ -47,7 +47,7 @@ GD.cases = [
     slug: "example-case-3",
     title: "농촌체류형 쉼터 설치 사례 (예시 3)",
     region: "지역 (예시)",
-    productSlug: "shelter-example",
+    productSlug: null,
     productLabel: "농촌체류형 쉼터",
     summary: "실제 사례가 들어갈 자리입니다. 완공 사진과 시공 내용을 넣어 주세요.",
     description: ["이 항목은 화면 구성을 확인하기 위한 개발용 예시입니다. 실제 시공 사례가 아닙니다."],
