@@ -164,7 +164,9 @@
         GD.join(list, function (p, i) {
           return (
             '<li class="principles__item"><span class="principles__num" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
-            '<h3 class="principles__title">' + esc(p.title) + '</h3><p class="principles__body">' + esc(p.body) + "</p></li>"
+            '<h3 class="principles__title">' + esc(p.title) + '</h3>' +
+            (p.subtitle ? '<p class="principles__sub">' + esc(p.subtitle) + '</p>' : '') +
+            '<p class="principles__body">' + esc(p.body) + "</p></li>"
           );
         }) +
         "</ol>";
@@ -264,12 +266,12 @@
         if (wrap) wrap.hidden = true;
         return;
       }
-      GD.registerImageSet("workshop", photos, "제작 현장");
+      GD.registerImageSet("workshop", photos, "제작 공장");
       el.innerHTML =
         '<ul class="pd-grid">' +
         GD.join(photos, function (ph, i) {
           return (
-            '<li><figure><button type="button" class="pd-grid__btn" data-lightbox="workshop" data-index="' + i + '" aria-label="' + esc((ph.caption || "제작 현장 사진") + " 크게 보기") + '">' +
+            '<li><figure><button type="button" class="pd-grid__btn" data-lightbox="workshop" data-index="' + i + '" aria-label="' + esc((ph.caption || "제작 공장 사진") + " 크게 보기") + '">' +
             GD.imageFrame(ph, { aspect: "frame--4x3" }) + "</button>" + (ph.caption ? '<figcaption class="pd-grid__cap">' + esc(ph.caption) + "</figcaption>" : "") + "</figure></li>"
           );
         }) +

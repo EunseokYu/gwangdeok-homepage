@@ -525,7 +525,7 @@
       '<a class="visit__phone" href="' + GD.telHref(c.phone.main) + '">' + GD.esc(c.phone.main) + '<span class="sr-only"> (대표전화로 전화 걸기)</span></a>' +
       '<p class="visit__sub">휴대전화 <a class="link-strong" href="' + GD.telHref(c.phone.mobile) + '">' + GD.esc(c.phone.mobile) + "</a></p>" +
       (c.hours ? '<p class="visit__sub">상담 시간 ' + GD.esc(c.hours) + "</p>" : "") +
-      '<p class="visit__note">제작 현장은 작업 일정에 따라 안내가 어려울 때가 있습니다. 방문하시기 전에 꼭 전화로 먼저 확인해 주세요.</p>' +
+      '<p class="visit__note">제작 공장은 작업 일정에 따라 안내가 어려울 때가 있습니다. 방문하시기 전에 꼭 전화로 먼저 확인해 주세요.</p>' +
       '<div class="btn-row mt-6">' + GD.callButton("전화 상담하기") +
       (naver ? '<a class="btn btn--outline btn--lg" href="' + GD.esc(naver.href) + '" target="_blank" rel="noopener noreferrer">' + GD.icon("pin", "icon--sm") + "길찾기<span class=\"sr-only\">(네이버 지도, 새 창)</span></a>" : "") +
       "</div></div>" +
