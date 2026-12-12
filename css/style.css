@@ -805,18 +805,10 @@ main:focus {
 /* 제품 분류 버튼: 모바일은 ‘전체’ 한 줄 + 2열, 넓은 화면은 한 줄 5칸 */
 
 .filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.filters__btn:first-child {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 40rem) {
-  .filters { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; }
-  .filters__btn:first-child { grid-column: auto; }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 /* 제품 분류 안내 카드 (제품 안내 페이지) */
@@ -860,26 +852,32 @@ main:focus {
   display: inline-flex;
   min-height: 3.25rem;
   align-items: center;
-  justify-content: center;
   gap: 0.375rem;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--line-strong);
-  background: var(--white);
-  padding-inline: 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  padding: 0;
   font-size: 1.125rem;
-  font-weight: 700;
-  transition: border-color 150ms;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
-.filters__btn:hover {
-  border-color: var(--ink);
-}
+.filters__btn:hover { color: var(--ink); }
 
 .filters__btn.is-on {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--white);
+  border-bottom-color: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
 }
+
+.filters__n {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.filters__btn.is-empty .filters__n { color: var(--ink-soft); font-weight: 500; }
 
 .filters__count {
   margin: 1.5rem 0 1rem;
@@ -893,9 +891,8 @@ main:focus {
 /* ───────── 자주 묻는 질문 ───────── */
 
 .faq {
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--white);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }
 
 .faq__item + .faq__item {
@@ -908,13 +905,13 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 1.125rem 0;
   font-size: 1.125rem;
   font-weight: 700;
 }
 
 .faq__q:hover {
-  background: var(--sand);
+  color: var(--brand);
 }
 
 .faq__mark {
@@ -955,7 +952,8 @@ main:focus {
 }
 
 .faq__a {
-  padding: 0 1.25rem 1.5rem;
+  padding: 0 0 1.5rem;
+  max-width: 46rem;
 }
 
 .faq__a p + p {
@@ -1059,16 +1057,14 @@ main:focus {
 
 .info-table {
   max-width: 48rem;
-  overflow: hidden;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--white);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .info-table > div {
   display: grid;
   gap: 0.25rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem 0;
 }
 
 .info-table > div + div {
@@ -1484,6 +1480,9 @@ main:focus {
   body { font-size: 1.125rem; }
 }
 .serif { font-family: var(--serif); font-weight: 500; }
+.nw { white-space: nowrap; }
+h1, h2, h3, .hero__title, .sec-head__title, .model__name, .pd-info__name { text-wrap: balance; }
+p, dd, li { text-wrap: pretty; }
 .br-wide { display: none; }
 @media (min-width: 48rem) { .br-wide { display: inline; } }
 
@@ -1633,134 +1632,154 @@ main:focus {
 
 .hero { background: var(--white); }
 .hero__media { position: relative; background: var(--sand); }
-.hero__media img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
+.hero__media img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 48% 60%; }
 .hero__label {
   position: absolute;
   right: 0.75rem;
   bottom: 0.75rem;
-  border-radius: 4px;
-  background: rgb(31 35 33 / 0.72);
+  border-radius: 3px;
+  background: rgb(31 35 33 / 0.6);
   color: var(--white);
-  padding: 0.25rem 0.625rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
-.hero__text { padding: 2.25rem 1.25rem 3rem; }
+.hero__text { padding: 2.5rem 1.25rem 3.5rem; }
 .hero__title {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 4rem);
-  line-height: 1.28;
+  font-size: clamp(2.25rem, 1.45rem + 2.8vw, 4.25rem);
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
-.hero__lead { margin-top: 1.25rem; color: var(--ink-soft); font-size: 1.0625rem; line-height: 1.85; }
-.hero__actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.hero__actions .btn { flex: 1 1 12rem; }
-.hero__phone { margin-top: 1.25rem; font-size: 1rem; color: var(--ink-soft); }
-.hero__phone a { font-weight: 700; color: var(--brand); text-decoration: underline; text-underline-offset: 4px; }
+.hero__lead { margin-top: 1.5rem; max-width: 30rem; color: var(--ink-soft); font-size: 1.0625rem; line-height: 1.9; }
+.hero__actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hero__actions .btn { flex: 1 1 11rem; }
+.hero__phone { margin-top: 1.5rem; font-size: 1rem; color: var(--ink-soft); }
+.hero__phone a { margin-left: 0.25rem; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
 @media (min-width: 48rem) {
   .hero__media img { aspect-ratio: 16 / 9; }
-  .hero__text { padding: 3rem 2rem 4rem; max-width: 46rem; }
+  .hero__text { padding: 3.5rem 2rem 4.5rem; }
   .hero__actions .btn { flex: 0 0 auto; }
 }
 @media (min-width: 64rem) {
   .hero {
     display: grid;
-    grid-template-columns: minmax(27rem, 38%) 1fr;
-    min-height: min(calc(84vh - 4.75rem), 56rem);
+    /* 글 영역은 본문 왼쪽 선에 맞추고 너비는 약 25rem, 나머지는 모두 사진 */
+    grid-template-columns: min(46%, calc(max(2rem, (100vw - 78rem) / 2 + 2rem) + 25rem)) 1fr;
+    min-height: min(calc(86vh - 4.75rem), 58rem);
   }
   .hero__media { order: 2; }
   .hero__media img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: 50% 58%; }
   .hero__text {
     order: 1;
-    align-self: center;
-    padding: 3rem 2.5rem 3rem max(2rem, calc((100vw - 78rem) / 2 + 2rem));
-    max-width: none;
+    align-self: end;
+    padding: 3rem 2.5rem 4.5rem max(2rem, calc((100vw - 78rem) / 2 + 2rem));
   }
-  .hero__lead { font-size: 1.1875rem; }
+  .hero__lead { font-size: 1.125rem; }
   .hero__label { right: 1.25rem; bottom: 1.25rem; }
 }
 @media (min-width: 64rem) and (max-height: 40rem) {
   .hero { min-height: 36rem; }
 }
 
-/* ───────── 모델 (대표 모델·제품 목록) ───────── */
+/* ───────── 모델 (대표 모델·제품 목록) — 표 대신 사진과 짧은 글 ───────── */
 
-.model-grid { display: grid; gap: 3.5rem; }
+.model-grid { display: grid; gap: 4rem; }
 @media (min-width: 48rem) {
-  .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2.5rem; }
+  .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem 2.5rem; }
   .model-grid--one { grid-template-columns: minmax(0, 40rem); }
 }
-@media (min-width: 64rem) { .model-grid { gap: 4rem 3.5rem; } }
-.model__photo { display: block; border-radius: var(--radius-sm); overflow: hidden; }
-.model__photo img { transition: transform 400ms ease; }
-.model__photo:hover img { transform: scale(1.015); }
+@media (min-width: 64rem) { .model-grid { gap: 5rem 4rem; } }
+.model__photo { display: block; overflow: hidden; }
+.model__photo img { transition: transform 500ms ease; }
+.model__photo:hover img { transform: scale(1.02); }
 .model__body { padding-top: 1.5rem; }
-.model__kicker { font-size: 0.9375rem; font-weight: 700; color: var(--brand); }
+.model__kicker { font-size: 0.9375rem; font-weight: 600; color: var(--brand); }
 .model__dev { color: var(--ink-soft); font-weight: 500; }
-.model__name { margin-top: 0.375rem; font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); font-weight: 700; letter-spacing: -0.025em; }
+.model__name { margin-top: 0.25rem; font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.35; }
 .model__name a:hover { color: var(--brand); }
-.model__line { margin-top: 0.5rem; font-size: 1.125rem; color: var(--ink-soft); }
-.model__facts { margin-top: 1.25rem; border-top: 1px solid var(--line); }
-.model__facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; border-bottom: 1px solid var(--line); padding-block: 0.625rem; font-size: 1rem; }
-.model__facts dt { color: var(--ink-soft); }
-.model__facts dd { font-weight: 600; }
-.model__price { margin-top: 1.25rem; }
-.model__shown { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.65; }
-.model__more { margin-top: 1.25rem; }
+.model__line { margin-top: 0.625rem; font-family: var(--serif); font-weight: 500; font-size: 1.1875rem; line-height: 1.6; }
+.model__plan { margin-top: 1rem; font-size: 1.0625rem; font-weight: 600; }
+.model__spec { margin-top: 0.125rem; font-size: 1rem; color: var(--ink-soft); }
+.model__foot {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.25rem;
+}
+.model__more {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 2px solid currentColor;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+.model__more:hover { color: var(--ink); }
 
 /* 가격 묶음 */
 .price__main { font-size: clamp(1.625rem, 1.35rem + 0.9vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; }
-.price__note { font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.6; }
-.price__note:first-of-type { margin-top: 0.25rem; font-weight: 600; color: var(--ink); }
-.photo-note { margin-top: 2rem; font-size: 0.9375rem; color: var(--ink-soft); max-width: 52rem; }
+.price__note { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.6; }
+.price__note .nw:first-child { font-weight: 600; color: var(--ink); }
+.photo-note { margin-top: 2.5rem; font-size: 0.9375rem; color: var(--ink-soft); max-width: 52rem; }
 
 /* 사진 위 작은 표시 (AI 재현 이미지·디자인 예시) */
 .design-label {
   position: absolute;
-  right: 0.625rem;
-  bottom: 0.625rem;
-  border-radius: 4px;
-  background: rgb(31 35 33 / 0.72);
+  right: 0.5rem;
+  bottom: 0.5rem;
+  border-radius: 3px;
+  background: rgb(31 35 33 / 0.6);
   color: var(--white);
-  padding: 0.125rem 0.5rem;
+  padding: 0.0625rem 0.4375rem;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.6;
 }
 
-/* ───────── 좋은 집 (세 가지 생각) ───────── */
+/* ───────── 좋은 집 (세 가지 생각) — 번호 목록 대신 엇갈려 놓은 글 ───────── */
 
-.principles-wrap { display: grid; gap: 2rem; }
+.principles-wrap .sec-head { max-width: 34rem; }
+.principles { display: grid; gap: 3rem; }
+.principles__item { max-width: 26rem; }
+.principles__num { display: block; font-family: var(--serif); font-size: 1rem; color: var(--brand); letter-spacing: 0.08em; }
+.principles__title { margin-top: 0.5rem; font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.45; }
+.principles__body { margin-top: 1rem; color: var(--ink-soft); line-height: 1.95; }
+.principles-more { margin-top: 3rem; }
 @media (min-width: 64rem) {
-  .principles-wrap { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 5rem; align-items: start; }
-  .sec-head--side { position: sticky; top: 7rem; margin-bottom: 0; }
-}
-.principles__item { display: grid; grid-template-columns: 3.25rem 1fr; column-gap: 1rem; border-top: 1px solid var(--line-strong); padding-block: 2rem; }
-.principles__item:last-child { border-bottom: 1px solid var(--line); }
-.principles__num { grid-row: span 2; font-family: var(--serif); font-size: 1.5rem; color: var(--brand); line-height: 1.4; }
-.principles__title { font-family: var(--serif); font-weight: 500; font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem); line-height: 1.4; }
-.principles__body { margin-top: 0.875rem; color: var(--ink-soft); max-width: 34rem; line-height: 1.9; }
-@media (min-width: 64rem) {
-  .principles__item { grid-template-columns: 5rem 1fr; padding-block: 2.75rem; }
-  .principles__num { font-size: 1.875rem; }
+  .principles { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; margin-top: 1rem; }
+  .principles__item:nth-child(1) { grid-column: 1 / span 4; }
+  .principles__item:nth-child(2) { grid-column: 5 / span 4; margin-top: 6rem; padding-left: 1rem; }
+  .principles__item:nth-child(3) { grid-column: 9 / span 4; margin-top: 12rem; padding-left: 2rem; }
+  .principles-more { margin-top: 4rem; }
 }
 
-/* ───────── 제작·설치 단계 ───────── */
+/* ───────── 제작·설치 단계 — 한 줄로 이어지는 흐름 ───────── */
 
-.steps { display: grid; gap: 0; counter-reset: none; }
-.steps__item { display: grid; grid-template-columns: 3rem 1fr; column-gap: 1rem; border-top: 1px solid var(--line); padding-block: 1.5rem; }
-.steps__num { font-family: var(--serif); font-size: 1.375rem; color: var(--brand); line-height: 1.5; }
-.steps__title { font-size: 1.3125rem; font-weight: 700; }
+.steps { position: relative; display: grid; gap: 0; }
+.steps::before { content: ""; position: absolute; left: 0.3125rem; top: 0.5rem; bottom: 0.5rem; width: 1px; background: var(--line-strong); }
+.steps__item { position: relative; display: grid; grid-template-columns: 1fr; padding: 0 0 2.25rem 2.25rem; }
+.steps__item:last-child { padding-bottom: 0; }
+.steps__item::before { content: ""; position: absolute; left: 0; top: 0.4rem; width: 0.6875rem; height: 0.6875rem; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px var(--white); }
+.section--sand .steps__item::before { box-shadow: 0 0 0 4px var(--sand); }
+.steps__num { font-family: var(--serif); font-size: 0.9375rem; color: var(--brand); letter-spacing: 0.08em; line-height: 1.5; }
+.steps__title { margin-top: 0.125rem; font-size: 1.3125rem; font-weight: 700; }
 .steps__summary { margin-top: 0.375rem; color: var(--ink-soft); }
 .steps__text .dot-list { margin-top: 0.75rem; }
-.steps__photo { grid-column: 2; margin-top: 1rem; }
+.steps__photo { margin-top: 1rem; }
 .steps__photo figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--ink-soft); }
 @media (min-width: 64rem) {
-  .steps { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; }
-  .steps__item { grid-template-columns: 1fr; border-top: 2px solid var(--ink); padding-top: 1.5rem; }
-  .steps__num { font-size: 1.75rem; margin-bottom: 0.75rem; }
-  .steps__photo { grid-column: 1; }
+  .steps { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2.5rem; padding-top: 1.75rem; }
+  .steps::before { left: 0; right: 0; top: 0.3125rem; bottom: auto; width: auto; height: 1px; }
+  .steps__item { padding: 0; }
+  .steps__item::before { top: -1.75rem; }
 }
 
 /* ───────── 시공 사례 포트폴리오 ───────── */
@@ -1824,8 +1843,7 @@ main:focus {
 .costs__list > div { border-top: 1px solid var(--line); padding-block: 1rem; }
 .costs__list dt { font-weight: 700; font-size: 1.125rem; }
 .costs__list dd { margin-top: 0.25rem; color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
-.costs__sum { grid-column: 1 / -1; border-radius: var(--radius-sm); background: var(--white); padding: 1rem 1.25rem; font-weight: 700; border: 1px solid var(--line); }
-.section:not(.section--sand) .costs__sum { background: var(--sand); }
+.costs__sum { grid-column: 1 / -1; border-top: 2px solid var(--ink); padding-top: 1.25rem; font-size: 1.125rem; font-weight: 700; }
 
 /* 농막·쉼터 나란히 */
 .types { display: grid; gap: 2rem; }
@@ -1935,7 +1953,17 @@ main:focus {
 }
 .pd-slide__arrow--prev { left: 0.625rem; }
 .pd-slide__arrow--next { right: 0.625rem; }
-.pd-slide__meta { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.pd-slide__meta { margin-top: 0.625rem; display: flex; flex-wrap: wrap; gap: 0.125rem 0.75rem; font-size: 0.875rem; color: var(--ink-soft); line-height: 1.6; }
+@media (max-width: 63.999rem) {
+  /* 휴대폰·태블릿: 대표 사진을 화면 끝까지 */
+  .pd-media { margin-inline: -1.25rem; }
+  .pd-slide__stage { border-radius: 0; }
+  .pd-slide__meta { padding-inline: 1.25rem; }
+}
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .pd-media { margin-inline: -2rem; }
+  .pd-slide__meta { padding-inline: 2rem; }
+}
 .pd-slide__count, .pd-slide__space { font-weight: 700; color: var(--ink); }
 .pd-slide__empty .placeholder { aspect-ratio: 4 / 3; }
 
@@ -1948,7 +1976,7 @@ main:focus {
 .pd-info__facts dd { font-weight: 600; }
 .pd-info__price { margin-top: 1.5rem; }
 .pd-info__price .price__main { font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem); }
-.pd-info__shown { margin-top: 1rem; border-radius: var(--radius-sm); background: var(--sand); padding: 0.75rem 1rem; font-size: 0.9375rem; line-height: 1.65; }
+.pd-info__shown { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.65; }
 .pd-info__actions { margin-top: 1.5rem; display: grid; gap: 0.625rem; }
 .pd-info__links { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 
@@ -1976,10 +2004,11 @@ main:focus {
 @media (min-width: 64rem) { .pd-plan { grid-template-columns: 1fr 1fr; gap: 4rem; } }
 .pd-plan__img { position: relative; display: block; width: 100%; border: 1px solid var(--line); padding: 0; background: var(--white); border-radius: var(--radius-sm); overflow: hidden; }
 .pd-plan__none { border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 2.5rem 1.25rem; text-align: center; color: var(--ink-soft); }
-.rooms { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.rooms li { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.375rem 0.875rem; font-size: 1rem; }
-.rooms__name { font-weight: 700; }
-.rooms__note { margin-left: 0.375rem; color: var(--ink-soft); }
+.rooms { font-size: 1.125rem; font-weight: 600; line-height: 1.8; }
+.rooms__name { white-space: nowrap; }
+.rooms__sep { margin-inline: 0.5rem; color: var(--line-strong); }
+.rooms__note { margin-left: 0.25rem; font-weight: 400; color: var(--ink-soft); }
+.pd-plan__info { max-width: 40rem; }
 .kv { border-top: 1px solid var(--line); }
 .kv > div { display: grid; grid-template-columns: 8rem 1fr; gap: 0.75rem; border-bottom: 1px solid var(--line); padding-block: 0.75rem; }
 .kv dt { color: var(--ink-soft); }
@@ -2028,26 +2057,28 @@ main:focus {
 .estimate__disclaimer { margin-top: 1rem; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.7; }
 .estimate__actions { margin-top: 1.25rem; display: grid; gap: 0.625rem; }
 .estimate__minor { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.estimate__minor .btn { min-height: 3rem; padding-inline: 0.5rem; font-size: 1rem; }
+.estimate__minor .btn { min-height: 3rem; padding-inline: 0.5rem; font-size: 1rem; background: var(--white); border-color: var(--line-strong); }
 .estimate__tip { font-size: 0.9375rem; color: var(--ink-soft); }
 
 /* 가격 및 설치 비용 */
 .pd-price .kv--price dd { font-size: 1.125rem; }
 .pd-price__lead { margin-top: 1.5rem; max-width: 46rem; }
-.buckets { margin-top: 1.5rem; display: grid; gap: 1rem; }
+.buckets { margin-top: 2rem; display: grid; gap: 2rem 3rem; }
 @media (min-width: 48rem) { .buckets { grid-template-columns: 1fr 1fr; } }
-.bucket { border-left: 4px solid var(--line-strong); background: var(--sand); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; }
-.bucket--base { border-left-color: var(--brand); }
-.bucket--paid { border-left-color: #6e7f76; }
-.bucket--extra { border-left-color: var(--ink); }
+.bucket { border-top: 2px solid var(--line-strong); padding-top: 1rem; }
+.bucket--base { border-top-color: var(--brand); }
+.bucket--extra { border-top-color: var(--ink); }
 .bucket__title { font-size: 1.125rem; font-weight: 700; }
-.bucket__note { font-size: 0.9375rem; color: var(--ink-soft); }
-.bucket .dot-list { margin-top: 0.5rem; }
+.bucket__note { margin-top: 0.125rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.bucket .dot-list { margin-top: 0.75rem; }
 
 .pd-end { margin-top: 5rem; border-radius: var(--radius); background: var(--sand); padding: 2.5rem 1.25rem; text-align: center; }
 .pd-end__title { font-family: var(--serif); font-weight: 500; font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.375rem); }
 .pd-end__desc { margin: 0.875rem auto 0; max-width: 36rem; color: var(--ink-soft); }
 .pd-end__prep { margin: 0.75rem auto 0; max-width: 40rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.pd-end__tel { margin-top: 0.75rem; font-size: 1.0625rem; }
+@media (max-width: 47.999rem) { .pd-end__actions .btn { flex: 1 1 100%; } }
+.pd-end__tel a { font-weight: 800; color: var(--ink); }
 .pd-end__actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 @media (min-width: 64rem) { .pd-end { padding: 4rem 2rem; } }
 

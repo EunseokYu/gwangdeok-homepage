@@ -73,9 +73,12 @@
         '<div class="filters" role="group" aria-label="제품 분류 선택">' +
         GD.join(filters, function (f) {
           var on = f.id === active;
+          var n = GD.publicProducts().filter(function (p) {
+            return f.id === "all" || p.category === f.id;
+          }).length;
           return (
-            '<button type="button" class="filters__btn' + (on ? " is-on" : "") + '" aria-pressed="' + on + '" data-filter="' + f.id + '">' +
-            (on ? GD.icon("check", "icon--sm") : "") + esc(f.label) + "</button>"
+            '<button type="button" class="filters__btn' + (on ? " is-on" : "") + (n ? "" : " is-empty") + '" aria-pressed="' + on + '" data-filter="' + f.id + '">' +
+            esc(f.label) + '<span class="filters__n">' + (n ? n : "준비 중") + "</span></button>"
           );
         }) +
         "</div>" +

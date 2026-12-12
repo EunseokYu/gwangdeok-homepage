@@ -577,7 +577,7 @@ GD.products = [
       "kind": "fixed",
       "amount": 30000000,
       "vat": "excluded",
-      "appliesTo": "본체 기준 (부가세 포함 33,000,000원)"
+      "appliesTo": "본체 기준 (선택 옵션·운송·설치 별도)"
     },
     "costScope": [
       {
@@ -873,7 +873,7 @@ GD.products = [
       "kind": "fixed",
       "amount": 36000000,
       "vat": "excluded",
-      "appliesTo": "본체 기준 (부가세 포함 39,600,000원)"
+      "appliesTo": "본체 기준 (선택 옵션·운송·설치 별도)"
     },
     "costScope": [
       {

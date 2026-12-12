@@ -322,12 +322,15 @@
     var cat = GD.getCategory(p.category);
     var ls = p.lifestyle || {};
     var line = ls.headline || p.summary;
-    var specs = (p.keySpecs || []).filter(function (s) {
-      return s && s.label && s.value;
-    });
-    var area = GD.productArea(p);
+    // 공간 구성 요약에 이미 규모가 들어 있으므로, 카드에는 규모·면적을 뺀 핵심 사양만 한 줄로
+    var extras = (p.keySpecs || [])
+      .filter(function (s) {
+        return s && s.value && !(p.layoutSummary && /규모|면적/.test(s.label));
+      })
+      .map(function (s) {
+        return s.value;
+      });
     var img = p.images && p.images[0];
-    var shown = (img && img.optionsShown) || [];
     var url = GD.productUrl(p.slug);
     return (
       '<article class="model">' +
@@ -338,21 +341,24 @@
       (p.isExample ? '<span class="model__dev"> · 개발용 예시 데이터</span>' : "") + "</p>" +
       "<" + h + ' class="model__name"><a href="' + GD.esc(url) + '">' + GD.esc(p.name) + "</a></" + h + ">" +
       (line ? '<p class="model__line">' + GD.esc(line) + "</p>" : "") +
-      '<dl class="model__facts">' +
-      (p.layoutSummary ? "<div><dt>공간 구성</dt><dd>" + GD.esc(p.layoutSummary) + "</dd></div>" : "") +
-      (area ? "<div><dt>면적</dt><dd>" + GD.esc(area) + "</dd></div>" : "") +
-      GD.join(specs, function (s) {
-        return "<div><dt>" + GD.esc(s.label) + "</dt><dd>" + GD.esc(s.value) + "</dd></div>";
-      }) +
-      "</dl>" +
+      (p.layoutSummary ? '<p class="model__plan">' + GD.dotJoinHtml(p.layoutSummary) + "</p>" : "") +
+      (extras.length ? '<p class="model__spec">' + GD.dotJoinHtml(extras.join(" · ")) + "</p>" : "") +
+      '<div class="model__foot">' +
       GD.priceBlock(p, "model__price") +
-      (shown.length
-        ? '<p class="model__shown">사진에는 선택 옵션(' + GD.esc(shown.join(", ")) + ")이 포함되어 있으며, 본체 가격에 들어 있지 않습니다.</p>"
-        : "") +
-      '<p class="model__more"><a class="btn btn--outline" href="' + GD.esc(url) + '">자세히 보기<span class="sr-only">: ' + GD.esc(p.name) + "</span>" +
-      GD.icon("right", "icon--sm") + "</a></p>" +
-      "</div></article>"
+      '<a class="model__more" href="' + GD.esc(url) + '">자세히 보기<span class="sr-only">: ' + GD.esc(p.name) + "</span>" +
+      GD.icon("right", "icon--sm") + "</a>" +
+      "</div></div></article>"
     );
+  };
+
+  /** "가 · 나 · 다" 처럼 가운뎃점으로 이어진 글을 항목 중간에서 줄바꿈되지 않게 (이미 이스케이프된 HTML 반환) */
+  GD.dotJoinHtml = function (text) {
+    return String(text)
+      .split(/\s*·\s*/)
+      .map(function (t) {
+        return '<span class="nw">' + GD.esc(t) + "</span>";
+      })
+      .join(" · ");
   };
 
   /** 가격 묶음: 큰 금액 + 기준 설명 (카드·상세·비교가 같은 모양을 씀) */
@@ -360,9 +366,9 @@
     return (
       '<div class="price' + (cls ? " " + cls : "") + '">' +
       '<p class="price__main"><span class="sr-only">본체 가격 </span>' + GD.esc(GD.price.headline(p)) + "</p>" +
-      GD.join(GD.price.notes(p), function (n) {
-        return '<p class="price__note">' + GD.esc(n) + "</p>";
-      }) +
+      '<p class="price__note">' + GD.join(GD.price.notes(p), function (n, i) {
+        return (i ? '<span class="price__sep" aria-hidden="true"> · </span>' : "") + '<span class="nw">' + GD.esc(n) + "</span>";
+      }) + "</p>" +
       "</div>"
     );
   };

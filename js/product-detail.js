@@ -110,10 +110,11 @@
     var ls = p.lifestyle || {};
     var size = p.size || {};
     var facts = [];
-    if (filled(p.layoutSummary)) facts.push(["공간 구성", esc(p.layoutSummary)]);
+    if (filled(p.layoutSummary)) facts.push(["공간 구성", GD.dotJoinHtml(p.layoutSummary)]);
     if (size.interior && filled(size.interior.value)) facts.push(["실내 면적", esc(withPyeong(size.interior.value))]);
     (p.keySpecs || []).forEach(function (s) {
-      if (s && filled(s.label) && filled(s.value) && !/면적/.test(s.label)) facts.push([esc(s.label), esc(s.value)]);
+      // 공간 구성 요약에 규모가 이미 들어 있으면 반복하지 않습니다
+      if (s && filled(s.label) && filled(s.value) && !/면적/.test(s.label) && !(filled(p.layoutSummary) && /규모/.test(s.label))) facts.push([esc(s.label), esc(s.value)]);
     });
     var img = hero.list[0];
     var shown = (img && img.optionsShown) || [];
@@ -132,7 +133,7 @@
         : "") +
       GD.priceBlock(p, "pd-info__price") +
       (shown.length
-        ? '<p class="pd-info__shown"><strong>사진 속 선택 옵션</strong> ' + esc(shown.join(", ")) + " — 본체 가격에 포함되지 않습니다.</p>"
+        ? '<p class="pd-info__shown">사진 속 ' + esc(shown.join("·")) + "은 선택 옵션으로, 위 가격에 포함되지 않습니다.</p>"
         : "") +
       '<div class="pd-info__actions">' +
       GD.callButton("이 모델 전화 상담", "btn--block") +
@@ -154,26 +155,13 @@
     var p = product;
     var ls = p.lifestyle || {};
     var body = p.shortDescription || (has(ls.intro) ? ls.intro.join(" ") : null);
-    var rooms = (p.rooms || []).filter(function (r) {
-      return r && filled(r.name);
-    });
-    var finish = [];
-    (p.specGroups || []).forEach(function (g) {
-      (g.items || []).forEach(function (it) {
-        if (filled(it.value) && /실내|바닥|난방/.test(it.label)) finish.push(it.value);
-      });
-    });
     var fits = (ls.fitsFor || []).filter(filled);
     var parts = "";
     if (p.tagline || body) {
       parts += '<div class="life__lead">' + (p.tagline ? '<p class="life__hook">' + esc(p.tagline) + "</p>" : "") + (body ? '<p class="life__body">' + esc(body) + "</p>" : "") + "</div>";
     }
     var rows = "";
-    if (rooms.length)
-      rows += "<div><dt>공간 구성</dt><dd>" + esc(rooms.map(function (r) {
-        return r.note ? r.name + "(" + r.note + ")" : r.name;
-      }).join(" · ")) + "</dd></div>";
-    if (finish.length) rows += "<div><dt>사양과 마감</dt><dd>" + esc(finish.join(" · ")) + "</dd></div>";
+    // 공간 구성은 바로 아래 ‘평면과 공간 구성’에 있으므로 여기서는 반복하지 않습니다
     if (fits.length)
       rows += '<div><dt>이런 분께 어울립니다</dt><dd><ul class="dot-list">' + GD.join(fits, function (f) {
         return "<li>" + esc(f) + "</li>";
@@ -290,7 +278,7 @@
       ? '<button type="button" class="pd-plan__img" data-lightbox="plan" data-index="0" aria-label="평면도 크게 보기">' +
         GD.imageFrame(p.floorPlan, { aspect: "frame--4x3", placeholderLabel: "평면도 준비 중" }) +
         '<span class="pd-slide__zoom">' + GD.icon("expand", "icon--sm") + "크게 보기</span></button>"
-      : '<p class="pd-plan__none">평면도는 준비 중입니다. 필요하시면 전화로 요청해 주세요.</p>';
+      : "";
     var table = rows.length
       ? '<dl class="kv">' +
         GD.join(rows, function (r) {
@@ -302,11 +290,11 @@
         "</dl>"
       : "";
     var roomList = rooms.length
-      ? '<ul class="rooms">' +
-        GD.join(rooms, function (r) {
-          return '<li><span class="rooms__name">' + esc(r.name) + "</span>" + (r.note ? '<span class="rooms__note">' + esc(r.note) + "</span>" : "") + "</li>";
+      ? '<p class="rooms">' +
+        GD.join(rooms, function (r, i) {
+          return (i ? '<span class="rooms__sep" aria-hidden="true">·</span>' : "") + '<span class="rooms__name">' + esc(r.name) + (r.note ? '<span class="rooms__note">(' + esc(r.note) + ")</span>" : "") + "</span>";
         }) +
-        "</ul>"
+        "</p>"
       : "";
     if (!rows.length && !rooms.length && !p.floorPlan) {
       return section("plan", "평면과 공간 구성", '<p class="text-lg">평면도와 크기는 상담 시 안내합니다.</p>');
@@ -315,11 +303,12 @@
       "plan",
       "평면과 공간 구성",
       '<div class="pd-plan' + (p.floorPlan ? " pd-plan--with-img" : "") + '">' +
-        "<div>" + plan + "</div>" +
-        "<div>" +
+        (plan ? "<div>" + plan + "</div>" : "") +
+        '<div class="pd-plan__info">' +
         (roomList ? '<h3 class="pd-h3">공간</h3>' + roomList : "") +
         (table ? '<h3 class="pd-h3">크기</h3>' + table : '<p class="text-lg">크기는 상담 시 안내합니다.</p>') +
         (size.loft || size.deck ? '<p class="pd-foot">다락과 데크 면적은 실내 면적에 포함하지 않고 따로 적었습니다.</p>' : "") +
+        (p.floorPlan ? "" : '<p class="pd-foot">평면도는 준비 중입니다. 필요하시면 전화로 요청해 주세요.</p>') +
         "</div></div>"
     );
   }
@@ -471,7 +460,9 @@
         return o.name;
       });
     var inc = ["기본 사양 표의 구성과 마감"].concat(items("included"));
-    var exc = items("excluded");
+    var exc = items("excluded").filter(function (x) {
+      return !/선택 옵션/.test(x) || !paidOptions.length;
+    });
     var ask = items(null).concat(consultOptions.length ? ["금액 미정 옵션: " + consultOptions.join(", ")] : []);
     function bucket(cls, title, list, note) {
       if (!list.length) return "";
@@ -500,7 +491,7 @@
         '<div class="buckets">' +
         bucket("base", "본체 가격에 포함", inc) +
         bucket("paid", "유료 선택 옵션", paidOptions, "고르신 경우에만 더해집니다.") +
-        bucket("extra", "별도 비용", exc, "본체 가격에 들어 있지 않습니다.") +
+        bucket("extra", "본체 가격에 포함되지 않음", exc, "") +
         bucket("site", "현장 확인 후 안내", ask, "설치 장소를 확인한 뒤 금액을 알려 드립니다.") +
         "</div>" +
         (filled(sch.siteNote) ? '<p class="pd-foot">' + esc(sch.siteNote) + "</p>" : "") +
@@ -524,10 +515,11 @@
       })) : "") +
       '<section class="pd-end" id="consult" aria-labelledby="consult-title">' +
       '<h2 id="consult-title" class="pd-end__title">이 모델이 마음에 드시나요?</h2>' +
-      '<p class="pd-end__desc">설치 예정 지역과 사용 목적을 알려 주시면 제품 구성과 설치 조건을 함께 안내해 드립니다.</p>' +
+      '<p class="pd-end__desc">설치 예정 지역과 사용 목적을 알려 주시면 <span class="nw">제품 구성과 설치 조건을</span> 함께 안내해 드립니다.</p>' +
+      '<p class="pd-end__tel">대표전화 <a href="' + GD.telHref(GD.company.phone.main) + '">' + esc(GD.company.phone.main) + "</a></p>" +
       (checklist.length ? '<p class="pd-end__prep">알려 주시면 좋은 것: ' + esc(checklist.join(" · ")) + "</p>" : "") +
       '<div class="pd-end__actions">' +
-      GD.callButton("이 모델 전화 상담 " + GD.company.phone.main) +
+      GD.callButton("이 모델 전화 상담") +
       '<a class="btn btn--outline btn--lg" href="' + esc(GD.url("products.html?category=" + cat.id)) + '">제품 목록으로</a>' +
       '<button type="button" class="btn btn--outline btn--lg" data-share>제품 링크 공유</button>' +
       "</div></section>"
