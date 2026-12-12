@@ -98,8 +98,10 @@
       "    <!-- 보안: 이 사이트 안의 파일만 불러오도록 제한합니다 (외부 스크립트 차단) -->",
       "    <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'\">",
       '    <meta name="referrer" content="strict-origin-when-cross-origin">',
-      "    <!-- 검색 제외: 예시 자료를 실제 자료로 바꾸고 정식 공개할 때 아래 한 줄을 지웁니다 -->",
+    ].concat(product.isExample ? [
+      "    <!-- 검색 제외(개발용 예시 페이지): 검색 결과에 나오지 않게 합니다 -->",
       '    <meta name="robots" content="noindex, nofollow">',
+    ] : []).concat([
       "    <title>" + t + "</title>",
       '    <meta name="description" content="' + d + '">',
       '    <meta name="theme-color" content="#ffffff">',
@@ -108,7 +110,7 @@
       '    <meta property="og:site_name" content="(주)광덕건업">',
       '    <meta property="og:title" content="' + t + '">',
       '    <meta property="og:description" content="' + d + '">',
-      '    <meta property="og:image" content="../brand/og-image.png">',
+      '    <meta property="og:image" content="https://gwangdeok.co.kr/brand/og-image.png">',
       '    <meta property="og:image:alt" content="(주)광덕건업 로고와 이동식주택·농촌체류형 쉼터 제작·설치, 대표전화 041-551-2836 안내">',
       '    <meta name="twitter:card" content="summary_large_image">',
       '    <link rel="icon" href="../favicon.ico" sizes="any">',
@@ -116,7 +118,7 @@
       '    <link rel="apple-touch-icon" href="../brand/apple-icon.png">',
       '    <link rel="stylesheet" href="../css/fonts.css' + v + '">',
       '    <link rel="stylesheet" href="../css/style.css' + v + '">',
-    ]
+    ])
       .concat(js.map(function (s) {
         return '    <script src="../' + s + v + '" defer></script>';
       }))

@@ -1,0 +1,8 @@
+# 검색엔진 안내 파일
+# 모든 검색엔진이 사이트를 볼 수 있습니다. 관리자·내부 점검 페이지만 제외합니다.
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /check.html
+
+Sitemap: https://gwangdeok.co.kr/sitemap.xml
